@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 24 }   # Capacitor 9 CLI needs Node 24; on Node 22 npm silently picks CLI 8 → mismatched project
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Prepare web files
@@ -18,7 +18,8 @@ jobs:
           cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
           cp -r lib www/
           npm init -y
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          npm i @capacitor/core@^9.1.0 @capacitor/cli@^9.1.0 @capacitor/android@^9.1.0 @capacitor/filesystem@^9.0.0 @capacitor/share@^9.0.2
+          node -e 'for (const p of ["core","cli","android","filesystem","share"]) console.log(p, require("@capacitor/"+p+"/package.json").version)'
       - name: Create Android project and build
         run: |
           npx cap add android
