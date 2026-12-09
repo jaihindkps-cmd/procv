@@ -42,7 +42,8 @@ details{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:10
 .srow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:4px 8px;margin:4px 0}
 .note{font-size:12px;color:var(--mut);margin:4px 0}
 .bar{height:10px;background:#e8eaf3;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%}
-.chip{display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;font-size:12px;background:#e8f7ee;color:#166534}.chip.miss{background:#fdecec;color:#991b1b}
+.chip{cursor:pointer;display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;font-size:12px;background:#e8f7ee;color:#166534}.chip.miss{background:#fdecec;color:#991b1b}
+.chip.on{background:#4f46e5;color:#fff}.chip.add{background:#eef2ff;color:#3730a3}.lcard{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0;background:#fafbff}.lrow{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed var(--bd);padding:5px 0;font-size:13px}.lrow button{flex:none;padding:2px 9px}
 .sev{padding:6px 8px;border-radius:8px;margin:4px 0;font-size:13px}.sev.h{background:#fdecec}.sev.m{background:#fff4e0}.sev.l{background:#eef2ff}
 .out{white-space:pre-wrap;background:#f6f7fb;border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1f2430;color:#fff;padding:8px 14px;border-radius:8px;display:none;z-index:30;max-width:90vw}
@@ -105,69 +106,82 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 </header>
 <div class="layout" id="layout">
 <div class="editor">
- <div class="tabs"><button class="on" data-tab="t1">Details</button><button data-tab="t2">Sections</button><button data-tab="t3">Design</button><button data-tab="t4">ATS</button><button data-tab="t5">AI Tools</button><button data-tab="t6">Cover Letter</button><button data-tab="t7">Card</button><button data-tab="t8">Studio</button></div>
+ <div class="tabs"><button class="on" data-tab="t1">Details</button><button data-tab="t9">📚 Library</button><button data-tab="t2">Sections</button><button data-tab="t3">Design</button><button data-tab="t4">ATS</button><button data-tab="t5">AI Tools</button><button data-tab="t6">Cover Letter</button><button data-tab="t7">Card</button><button data-tab="t8">Studio</button></div>
 
  <div class="pane on" id="t1">
   <details open><summary>📥 पुराना CV import (PDF / TXT / paste)</summary>
-   <input type="file" id="cvfile" aria-label="पुराना CV import (PDF / TXT)" accept=".pdf,.txt,.md" style="margin-top:6px">
+   <input type="file" id="cvfile" accept=".pdf,.txt,.md" style="margin-top:6px">
    <textarea id="cvpaste" rows="3" placeholder="या CV का text यहाँ paste करें"></textarea>
    <div class="rowb"><button class="pri" data-act="aiImport">✨ Import & Improve with AI</button><button data-act="sample">Sample भरें</button></div>
   </details>
   <h2>Personal</h2>
-  <div class="g2"><div><label>Full name</label><input data-k="name" aria-label="Full name"></div><div><label>Job title / target role</label><input data-k="title" aria-label="Job title / target role"></div>
-  <div><label>Email</label><input data-k="email" type="email" aria-label="Email"></div><div><label>Phone</label><input data-k="phone" aria-label="Phone"></div></div>
-  <div class="g2"><div><label>City, Country</label><input data-k="location" aria-label="City, Country"></div><div><label>Total experience (years)</label><input data-k="years" placeholder="खाली = auto" aria-label="Total experience (years)"></div></div>
-  <label>Links (comma separated: LinkedIn, GitHub, portfolio)</label><input data-k="links" aria-label="Links (comma separated: LinkedIn, GitHub, portfolio)">
-  <label>Photo</label><input type="file" id="photo" accept="image/*" aria-label="Photo"><div class="rowb"><button data-act="rmphoto">Remove photo</button></div>
+  <div class="g2"><div><label>Full name</label><input data-k="name"></div><div><label>Job title / target role</label><input data-k="title"></div>
+  <div><label>Email</label><input data-k="email" type="email"></div><div><label>Phone</label><input data-k="phone"></div></div>
+  <div class="g2"><div><label>City, Country</label><input data-k="location"></div><div><label>Total experience (years)</label><input data-k="years" placeholder="खाली = auto"></div></div>
+  <label>Links (comma separated: LinkedIn, GitHub, portfolio)</label><input data-k="links">
+  <label>Photo</label><input type="file" id="photo" accept="image/*"><div class="rowb"><button data-act="rmphoto">Remove photo</button></div>
   <details><summary>🇮🇳 More personal details (Indian / Govt format)</summary>
-   <div class="g2"><div><label>Date of birth</label><input data-k="dob" placeholder="12 Aug 1998" aria-label="Date of birth"></div><div><label>Gender</label><select data-k="gender" aria-label="Gender"><option value=""></option><option>Male</option><option>Female</option><option>Other</option></select></div>
-   <div><label>Marital status</label><input data-k="marital" aria-label="Marital status"></div><div><label>Nationality</label><input data-k="nationality" aria-label="Nationality"></div></div>
-   <label>Father's name</label><input data-k="father" aria-label="Father's name"><label>Address</label><textarea data-k="address" rows="2" aria-label="Address"></textarea>
-   <label class="ck"><input type="checkbox" data-k="showDecl"> Declaration जोड़ें</label><label>Place (declaration)</label><input data-k="place" aria-label="Place (declaration)">
+   <div class="g2"><div><label>Date of birth</label><input data-k="dob" placeholder="12 Aug 1998"></div><div><label>Gender</label><select data-k="gender"><option value=""></option><option>Male</option><option>Female</option><option>Other</option></select></div>
+   <div><label>Marital status</label><input data-k="marital"></div><div><label>Nationality</label><input data-k="nationality"></div></div>
+   <label>Father's name</label><input data-k="father"><label>Address</label><textarea data-k="address" rows="2"></textarea>
+   <label class="ck"><input type="checkbox" data-k="showDecl"> Declaration जोड़ें</label><label>Place (declaration)</label><input data-k="place">
   </details>
-  <label>Summary</label><textarea data-k="summary" rows="4" aria-label="Summary"></textarea>
+  <label>Summary</label><textarea data-k="summary" rows="4"></textarea>
   <div class="rowb"><button data-act="aiSummary">✨ AI summary</button><button data-act="localSummary">⚡ Quick draft (offline)</button></div>
   <h2>Experience</h2><div id="expList"></div><button data-act="add" data-l="exp">+ Add experience</button>
   <h2>Education</h2><div id="eduList"></div><button data-act="add" data-l="edu">+ Add education</button>
   <h2>Projects</h2><div id="projects"></div><button data-act="add" data-l="projects">+ Add project</button>
   <h2>Skills</h2><textarea data-k="skills" rows="3" placeholder="Python, SQL, Project Management…"></textarea>
-  <label>Languages (comma separated)</label><input data-k="languages" aria-label="Languages (comma separated)">
-  <label>Certifications / Licences (one per line)</label><textarea data-k="certs" rows="3" aria-label="Certifications / Licences (one per line)"></textarea>
-  <label>Achievements & Awards (one per line)</label><textarea data-k="achievements" rows="3" aria-label="Achievements & Awards (one per line)"></textarea>
-  <label>Volunteering / Activities (one per line)</label><textarea data-k="volunteer" rows="2" aria-label="Volunteering / Activities (one per line)"></textarea>
-  <label>Interests / Hobbies (comma separated)</label><input data-k="hobbies" aria-label="Interests / Hobbies (comma separated)">
-  <label>References</label><textarea data-k="refs" rows="2" placeholder="Name – Designation – Phone" aria-label="References"></textarea>
-  <label>Custom section title</label><input data-k="customTitle" placeholder="e.g. Publications" aria-label="Custom section title"><textarea data-k="customText" rows="3" placeholder="One per line"></textarea>
+  <label>Languages (comma separated)</label><input data-k="languages">
+  <label>Certifications / Licences (one per line)</label><textarea data-k="certs" rows="3"></textarea>
+  <label>Achievements & Awards (one per line)</label><textarea data-k="achievements" rows="3"></textarea>
+  <label>Volunteering / Activities (one per line)</label><textarea data-k="volunteer" rows="2"></textarea>
+  <label>Interests / Hobbies (comma separated)</label><input data-k="hobbies">
+  <label>References</label><textarea data-k="refs" rows="2" placeholder="Name – Designation – Phone"></textarea>
+  <label>Custom section title</label><input data-k="customTitle" placeholder="e.g. Publications"><textarea data-k="customText" rows="3" placeholder="One per line"></textarea>
+ </div>
+
+ <div class="pane" id="t9">
+  <div class="note">⚠️ यहाँ के बुलेट <b>draft</b> हैं, [X] की जगह अपने असली आँकड़े भरें। सिर्फ़ वही चुनें जो आपने सच में किया है — झूठा CV interview में पकड़ा जाता है।</div>
+  <label>Industry / Branch खोजें (role लिखें: civil, nurse, driver, SEO…)</label><input id="libSearch" placeholder="जैसे: site engineer">
+  <label>Industry</label><select id="libInd"></select>
+  <label>Role</label><select id="libRole"></select>
+  <div class="rowb"><button data-act="libTitle">इसे मेरा Job title बनाएँ</button><button data-act="libAllSkills">सब Skills जोड़ें</button></div>
+  <label>Bullets/Projects किस experience में जोड़ें?</label><select id="libTarget"></select>
+  <div id="libBody"></div>
+  <h2>✨ मेरे अपने project के लिए AI bullets</h2>
+  <textarea id="libProj" rows="3" placeholder="अपने project/काम का सरल वर्णन लिखें (जैसे: 12 मंज़िला building का RCC काम देखा, 40 मज़दूर थे…)"></textarea>
+  <div class="rowb"><button data-act="aiProjBul">Bullets बनाएँ और जोड़ें</button></div>
  </div>
 
  <div class="pane" id="t2">
   <h2>मैं कौन हूँ? (एक टैप में सही format)</h2>
-  <select id="ctype" aria-label="मैं कौन हूँ / Profile type"></select><div class="rowb"><button class="pri" data-act="applyType">Apply</button></div><div class="note" id="ctip"></div>
+  <select id="ctype"></select><div class="rowb"><button class="pri" data-act="applyType">Apply</button></div><div class="note" id="ctip"></div>
   <h2>Section order & visibility</h2><div id="secList"></div>
  </div>
 
  <div class="pane" id="t3">
   <h2>Template</h2><div class="tpls" id="tplGrid"></div>
   <div class="note">ऑनलाइन portals के लिए Classic / Compact / Minimal / Executive / Timeline चुनें (single column = ATS-safe)। Modern/Slate (2-column) सीधे HR/email के लिए।</div>
-  <label>Accent colour</label><input type="color" data-k="accent" aria-label="Accent colour"><div class="sw" id="sw"></div>
-  <div class="g2"><div><label>Font</label><select data-k="font" aria-label="Font"><option>Arial</option><option>Calibri, Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Trebuchet MS</option><option>Tahoma</option></select></div>
-  <div><label>Photo shape</label><select data-k="shape" aria-label="Photo shape"><option value="circle">Circle</option><option value="round">Rounded</option><option value="square">Square</option></select></div></div>
-  <label>Text size</label><input type="range" data-k="fs" min=".8" max="1.2" step=".02" aria-label="Text size">
-  <label>Line spacing</label><input type="range" data-k="lh" min="1.2" max="1.7" step=".05" aria-label="Line spacing">
-  <label>Margins</label><input type="range" data-k="pad" min=".6" max="1.3" step=".05" aria-label="Margins">
+  <label>Accent colour</label><input type="color" data-k="accent"><div class="sw" id="sw"></div>
+  <div class="g2"><div><label>Font</label><select data-k="font"><option>Arial</option><option>Calibri, Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Trebuchet MS</option><option>Tahoma</option></select></div>
+  <div><label>Photo shape</label><select data-k="shape"><option value="circle">Circle</option><option value="round">Rounded</option><option value="square">Square</option></select></div></div>
+  <label>Text size</label><input type="range" data-k="fs" min=".8" max="1.2" step=".02">
+  <label>Line spacing</label><input type="range" data-k="lh" min="1.2" max="1.7" step=".05">
+  <label>Margins</label><input type="range" data-k="pad" min=".6" max="1.3" step=".05">
   <label class="ck"><input type="checkbox" data-k="showPhoto"> Show photo (India/Gulf में ठीक; US/UK में आमतौर पर नहीं)</label>
   <div class="rowb"><button data-act="fit1">📏 Fit to 1 page</button></div>
  </div>
 
  <div class="pane" id="t4">
-  <label>Job description (optional – keyword match के लिए)</label><textarea id="jd" rows="5" aria-label="Job description (optional – keyword match के लिए)"></textarea>
+  <label>Job description (optional – keyword match के लिए)</label><textarea id="jd" rows="5"></textarea>
   <div class="rowb"><button class="pri" data-act="ats">Check ATS score</button></div>
   <div id="atsOut"></div>
  </div>
 
  <div class="pane" id="t5">
   <div class="note">AI tools के लिए ⚙ में API key डालें। Target role/job ATS टैब के Job description से भी लिया जाता है।</div>
-  <label>Target role / company (optional)</label><input id="tgt" placeholder="Data Analyst @ Infosys" aria-label="Target role / company (optional)">
+  <label>Target role / company (optional)</label><input id="tgt" placeholder="Data Analyst @ Infosys">
   <div class="rowb"><button data-act="aiTailor">🎯 Tailor CV to job</button><button data-act="aiTool" data-w="linkedin">LinkedIn headline + About</button><button data-act="aiTool" data-w="interview">Interview Q&A</button><button data-act="aiTool" data-w="gap">Skill gap + 30-day plan</button><button data-act="aiTool" data-w="salary">Salary negotiation</button><button data-act="aiTool" data-w="msg">Recruiter message / email</button></div>
   <div id="aiOut"></div>
   <h2>Career coach</h2><textarea id="ask" rows="2" placeholder="जैसे: मेरे CV में क्या कमी है?"></textarea>
@@ -175,14 +189,14 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
  </div>
 
  <div class="pane" id="t6">
-  <div class="g2"><div><label>Company</label><input data-c="company" aria-label="Company"></div><div><label>Role</label><input data-c="role" aria-label="Role"></div></div>
-  <label>Hiring manager (optional)</label><input data-c="manager" aria-label="Hiring manager (optional)"><label>कुछ खास बात जोड़नी हो (optional)</label><textarea data-c="notes" rows="2" aria-label="कुछ खास बात जोड़नी हो (optional)"></textarea>
+  <div class="g2"><div><label>Company</label><input data-c="company"></div><div><label>Role</label><input data-c="role"></div></div>
+  <label>Hiring manager (optional)</label><input data-c="manager"><label>कुछ खास बात जोड़नी हो (optional)</label><textarea data-c="notes" rows="2"></textarea>
   <div class="rowb"><button class="pri" data-act="clAI">✨ Generate with AI</button><button data-act="clLocal">⚡ Template (offline)</button><button data-act="printLetter">⬇ Letter PDF</button></div>
-  <label>Letter text (edit कर सकते हैं)</label><textarea id="cltext" rows="14" aria-label="Letter text (edit कर सकते हैं)"></textarea>
+  <label>Letter text (edit कर सकते हैं)</label><textarea id="cltext" rows="14"></textarea>
  </div>
 
  <div class="pane" id="t7">
-  <label>Style</label><select id="cstyle" aria-label="Style"><option value="c1">Minimal</option><option value="c2">Bold colour</option><option value="c3">Split</option><option value="c4">Dark</option><option value="c5">Centered</option><option value="c6">Corner</option></select>
+  <label>Style</label><select id="cstyle"><option value="c1">Minimal</option><option value="c2">Bold colour</option><option value="c3">Split</option><option value="c4">Dark</option><option value="c5">Centered</option><option value="c6">Corner</option></select>
   <div style="margin:14px 0" id="cardPrev"></div>
   <div class="rowb"><button class="pri" data-act="printCard">Print (10 cards on A4)</button><button data-act="cardStudio">PNG / Studio में edit</button></div>
  </div>
@@ -190,15 +204,15 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
  <div class="pane" id="t8">
   <div id="gwrap">
    <div class="rowb" id="stpls"></div>
-   <div class="g2"><div><label>Canvas size</label><select id="gsize" aria-label="Canvas size"><option value="1080x1080">Instagram post 1080²</option><option value="1080x1920">Story 1080×1920</option><option value="1584x396">LinkedIn banner</option><option value="1240x1754">A4 poster</option><option value="1050x600">Visiting card</option><option value="1280x720">YouTube thumb</option></select></div>
-   <div><label>Background</label><div class="g2"><input type="color" id="gc1" aria-label="Background colour 1" value="#4f46e5"><input type="color" id="gc2" aria-label="Background colour 2" value="#7c3aed"></div></div></div>
+   <div class="g2"><div><label>Canvas size</label><select id="gsize"><option value="1080x1080">Instagram post 1080²</option><option value="1080x1920">Story 1080×1920</option><option value="1584x396">LinkedIn banner</option><option value="1240x1754">A4 poster</option><option value="1050x600">Visiting card</option><option value="1280x720">YouTube thumb</option></select></div>
+   <div><label>Background</label><div class="g2"><input type="color" id="gc1" value="#4f46e5"><input type="color" id="gc2" value="#7c3aed"></div></div></div>
    <label class="ck"><input type="checkbox" id="ggrad" checked> Gradient</label>
    <canvas id="gc" width="1080" height="1080"></canvas>
    <div class="rowb"><button data-act="gText">+ Text</button><button data-act="gRect">+ Shape</button><label style="margin:0"><span class="note">+ Image</span><input type="file" id="gimg" accept="image/*"></label><button class="dng" data-act="gDel">Delete</button><button data-act="gFront">Bring front</button><button class="pri" data-act="gExport">⬇ PNG</button></div>
    <div id="gprops" style="display:none">
-    <label>Text</label><textarea id="gtext" rows="2" aria-label="Text"></textarea>
-    <div class="g2"><div><label>Size / width</label><input type="range" id="gw" min="10" max="1600" aria-label="Size / width"></div><div><label>Height (shape)</label><input type="range" id="gh" min="4" max="1800" aria-label="Height (shape)"></div>
-    <div><label>Colour</label><input type="color" id="gcol" aria-label="Colour"></div><div><label>Align</label><select id="galign" aria-label="Align"><option>left</option><option>center</option><option>right</option></select></div></div>
+    <label>Text</label><textarea id="gtext" rows="2"></textarea>
+    <div class="g2"><div><label>Size / width</label><input type="range" id="gw" min="10" max="1600"></div><div><label>Height (shape)</label><input type="range" id="gh" min="4" max="1800"></div>
+    <div><label>Colour</label><input type="color" id="gcol"></div><div><label>Align</label><select id="galign"><option>left</option><option>center</option><option>right</option></select></div></div>
     <label class="ck"><input type="checkbox" id="gbold"> Bold</label>
    </div>
    <div class="note">Layer पर टैप करके खींचें। Template बदलने पर आपका नाम/title अपने आप भर जाता है।</div>
@@ -213,18 +227,19 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 </div>
 
 <dialog id="dlg"><h2 style="margin-top:0">AI Settings</h2>
- <label>Provider</label><select id="prov" aria-label="Provider"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select>
- <label>API key (सिर्फ़ आपके device में रहती है)</label><input id="key" type="password" aria-label="API key (सिर्फ़ आपके device में रहती है)">
- <label>Model</label><input id="model" aria-label="Model">
+ <label>Provider</label><select id="prov"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select>
+ <label>API key (सिर्फ़ आपके device में रहती है)</label><input id="key" type="password">
+ <label>Model</label><input id="model">
  <div class="note">Play Store पर बेचते समय key ऐप में नहीं, अपने backend proxy में रखें (README)।</div>
  <button class="pri" data-act="saveCfg">Save</button><button data-act="closeDlg">Close</button></dialog>
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
  <hr><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
- <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json" aria-label="Restore backup (JSON)"><button data-act="closeDlg">Close</button></dialog>
+ <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json"><button data-act="closeDlg">Close</button></dialog>
 <dialog id="paydlg"><h2 style="margin-top:0">⭐ ProCV Pro</h2><p>सभी templates, बिना watermark, unlimited AI।</p><button class="pri" data-act="unlock">Unlock (demo)</button><button data-act="closeDlg">Later</button></dialog>
 <div id="toast"></div>
 
+<script src="library.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,7 +372,7 @@ $('#cvsel').onchange=e=>{DB.cur=e.target.value;S=norm(DB.list[DB.cur].data);save
 $$('[data-tab]').forEach(b=>b.onclick=()=>{
  $$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
  document.body.dataset.view=b.dataset.tab==='t6'?'letter':'cv';$('#layout').classList.toggle('studio',b.dataset.tab==='t8');
- if(b.dataset.tab==='t8')initStudio();fit();if(b.dataset.tab==='t7')renderCard()});
+ if(b.dataset.tab==='t8')initStudio();fit();if(b.dataset.tab==='t7')renderCard();if(b.dataset.tab==='t9')renderLib()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tpl]');if(t){if(!isPro()&&!FREE_TPL.includes(t.dataset.tpl))return $('#paydlg').showModal();S.tpl=t.dataset.tpl;save();render();return}
  const w=e.target.closest('[data-sw]');if(w){S.accent=w.dataset.sw;$('[data-k=accent]').value=S.accent;save();render();return}
@@ -449,6 +464,7 @@ function ats(){
  const pct=(a,b)=>b?a/b:0,verbR=pct(bl.filter(b=>VERBS.has(words(b)[0])).length,bl.length),numR=pct(bl.filter(b=>/\d/.test(b)).length,bl.length),lenR=pct(bl.filter(b=>{const n=words(b).length;return n>=8&&n<=28}).length,bl.length);
  const sw=words(S.summary).length,pages=$('#sheet').offsetHeight/1123,weak=[...new Set((txt.match(WEAK)||[]).map(x=>x.toLowerCase()))];
  add(8,S.name&&S.email&&S.phone,'h','Name, email और phone तीनों भरें');
+ add(10,!/\[[^\]]{1,25}\]/.test(allText()+S.skills),'h','CV में अधूरे [X] placeholders बचे हैं — उनकी जगह असली आँकड़े भरें या line हटाएँ');
  add(3,/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(S.email||'')&&!/\d{4,}/.test((S.email||'').split('@')[0]),'l','Professional email रखें (नाम-आधारित, बिना लंबे नंबरों के)');
  add(3,S.location,'l','City / location जोड़ें');
  add(3,/linkedin|github|behance|portfolio|http|\.com|\.in/i.test(S.links||''),'l','LinkedIn / portfolio link जोड़ें');
@@ -564,6 +580,56 @@ cv.addEventListener('pointerdown',e=>{const p=gpt(e);let hit=-1;for(let i=G.laye
  G.sel=hit;drag=hit>=0?{dx:p.x-G.layers[hit].x,dy:p.y-G.layers[hit].y}:null;if(drag)cv.setPointerCapture(e.pointerId);syncProps();draw()});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const p=gpt(e),L=G.layers[G.sel];L.x=p.x-drag.dx;L.y=p.y-drag.dy;draw()});
 cv.addEventListener('pointerup',()=>drag=null);
+
+
+/* ---------- Industry Library ---------- */
+let LI=0;
+const lc=t=>String(t).toLowerCase();
+const inSk=v=>csv(S.skills).some(x=>lc(x)===lc(v));
+const inLn=(f,v)=>lines(S[f]).some(x=>lc(x)===lc(v));
+const curInd=()=>LIB[LI];
+function addSkill(v){if(!inSk(v))S.skills=csv(S.skills).concat(v).join(', ')}
+function expTarget(){const v=$('#libTarget').value;if(v==='new'||!S.exp[+v]){S.exp.push({role:$('#libRole').value||S.title||'',company:''});return S.exp.length-1}return +v}
+function addBullets(arr){const i=expTarget();S.exp[i].bullets=lines(S.exp[i].bullets).concat(arr.filter(b=>!lines(S.exp[i].bullets).includes(b))).join('\n');lists();save();render();renderLib();toast('जोड़ा ✔ — [X] की जगह असली आँकड़े भरें')}
+function libInit(){
+ $('#libInd').innerHTML=LIB.map((x,i)=>`<option value="${i}">${x.i} ${esc(x.n)}</option>`).join('');
+ $('#libInd').onchange=e=>{LI=+e.target.value;renderLib()};
+ $('#libRole').onchange=()=>{};
+ $('#libSearch').oninput=e=>{const q=lc(e.target.value.trim());if(q.length<2)return;const i=LIB.findIndex(x=>lc(x.n+' '+x.roles.join(' ')+' '+x.kw.join(' ')).includes(q));if(i>=0){LI=i;$('#libInd').value=i;renderLib();const r=LIB[i].roles.findIndex(x=>lc(x).includes(q));if(r>=0)$('#libRole').value=LIB[i].roles[r]}};
+ renderLib();
+}
+function renderLib(){
+ const d=curInd(),cur=$('#libRole').value;
+ $('#libRole').innerHTML=d.roles.map(r=>`<option>${esc(r)}</option>`).join('');if(d.roles.includes(cur))$('#libRole').value=cur;
+ const tv=$('#libTarget').value;
+ $('#libTarget').innerHTML=S.exp.map((e,i)=>`<option value="${i}">${esc((e.role||'Role')+' @ '+(e.company||'Company'))}</option>`).join('')+'<option value="new">➕ नया experience बनाएँ</option>';
+ if(tv&&[...$('#libTarget').options].some(o=>o.value===tv))$('#libTarget').value=tv;
+ const chips=(a,t,has)=>a.map((v,i)=>`<span class="chip ${has(v)?'on':'add'}" data-lib="${t}" data-v="${i}">${has(v)?'✓ ':'+ '}${esc(v)}</span>`).join('');
+ const rows=(a,t)=>a.map((v,i)=>`<div class="lrow"><span style="flex:1">${esc(v)}</span><button data-lib="${t}" data-v="${i}">+</button></div>`).join('');
+ $('#libBody').innerHTML=`
+ <h2>Summary templates</h2>${d.sum.map((v,i)=>`<div class="lrow"><span style="flex:1">${esc(fillSum(v))}</span><button data-lib="sum" data-v="${i}">Use</button></div>`).join('')}
+ <h2>Skills</h2>${chips(d.skills,'skill',inSk)}
+ <h2>Tools / Software / Tech</h2>${chips(d.tools,'skill2',inSk)}
+ <h2>Certifications / Licences</h2>${chips(d.certs,'cert',v=>inLn('certs',v))}
+ <h2>Projects (प्रोजेक्ट चुनें)</h2>${d.proj.map((p,i)=>`<div class="lcard"><b>${esc(p.n)}</b>${p.b.map(x=>`<div style="font-size:12.5px;margin:2px 0">• ${esc(x)}</div>`).join('')}<div class="rowb"><button data-lib="projAdd" data-v="${i}">Projects में जोड़ें</button><button data-lib="projExp" data-v="${i}">Experience bullets में जोड़ें</button></div></div>`).join('')}
+ <h2>Responsibilities / Achievement bullets</h2>${rows(d.bul,'bul')}
+ <h2>ATS Keywords</h2><div class="note">जो आपके काम में सच हैं उन्हें tap करके Skills में जोड़ें।</div>${chips(d.kw,'kw',inSk)}`;
+}
+function fillSum(t){const y=yrs();return t.replace('{title}',$('#libRole').value||S.title||'Professional').replace('{yrs}',y?y+'+ years of':'strong').replace('{skills}',(csv(S.skills).slice(0,4).length?csv(S.skills).slice(0,4):curInd().skills.slice(0,4)).join(', '))}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-lib]');if(!c)return;const d=curInd(),k=c.dataset.lib,i=+c.dataset.v;
+ if(k==='skill'||k==='skill2'||k==='kw'){const v=(k==='skill'?d.skills:k==='skill2'?d.tools:d.kw)[i];if(inSk(v))S.skills=csv(S.skills).filter(x=>lc(x)!==lc(v)).join(', ');else addSkill(v);save();render();renderLib();$('[data-k=skills]').value=S.skills}
+ else if(k==='cert'){const v=d.certs[i];S.certs=inLn('certs',v)?lines(S.certs).filter(x=>lc(x)!==lc(v)).join('\n'):lines(S.certs).concat(v).join('\n');$('[data-k=certs]').value=S.certs;save();render();renderLib()}
+ else if(k==='sum'){S.summary=fillSum(d.sum[i]);$('[data-k=summary]').value=S.summary;save();render();toast('Summary लगी — edit करें')}
+ else if(k==='bul')addBullets([d.bul[i]]);
+ else if(k==='projExp')addBullets(d.proj[i].b);
+ else if(k==='projAdd'){S.projects.push({name:d.proj[i].n,link:'',desc:d.proj[i].b.join('\n')});lists();save();render();toast('Project जुड़ा — [X] भरें')}
+});
+acts.libTitle=()=>{S.title=$('#libRole').value;$('[data-k=title]').value=S.title;save();render()};
+acts.libAllSkills=()=>{const d=curInd();d.skills.forEach(addSkill);$('[data-k=skills]').value=S.skills;save();render();renderLib()};
+acts.aiProjBul=b=>run(b,async()=>{const t=$('#libProj').value.trim();if(!t)return toast('पहले project का वर्णन लिखें');
+ const r=await ai(`Turn this description into 3-5 ATS-friendly resume bullets for a ${$('#libRole').value} in ${curInd().n}. ${RULES} Use [X] placeholders where a number is unknown (do not make numbers up). Return only bullets, one per line.\n\n${t}`);addBullets(lines(r))});
+libInit();
 
 /* ---------- boot ---------- */
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});
