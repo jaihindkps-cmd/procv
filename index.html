@@ -87,10 +87,12 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 .c5{padding:6mm;text-align:center}.c5 b{font-size:14pt;margin-top:3mm}.c5 .ln{height:.6mm;width:20mm;background:var(--ac);margin:2mm auto 3mm}.c5 img{width:16mm;height:16mm;border-radius:50%;object-fit:cover}
 .c6{padding:6mm 6mm 6mm 8mm;background:linear-gradient(135deg,#fff 60%,var(--ac) 60%)}.c6 b{font-size:14pt}.c6 .ct{margin-top:6mm;max-width:52mm}
 #cardPrint{display:none}
+#pvbtn{display:none;position:fixed;right:14px;bottom:18px;z-index:20;border-radius:99px;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);background:#4f46e5;color:#fff;border-color:#4f46e5}
+body.st #pvbtn{display:none!important}
 #gwrap{max-width:900px;margin:0 auto}#gc{width:100%;max-height:70vh;object-fit:contain;background:#ddd;touch-action:none;border:1px solid var(--bd);border-radius:8px}
-@media(max-width:900px){.layout{display:block;height:auto}.editor{border:0}.preview{padding:8px}header h1{display:none}}
+@media(max-width:900px){#pvbtn{display:block}.preview{display:none}body.mp .preview{display:block}body.mp .editor{display:none}.layout{display:block;height:auto}.editor{border:0}.preview{padding:8px}header h1{display:none}}
 @media print{
- @page{size:A4;margin:0}
+ @page{size:A4;margin:0}.preview{display:block!important}#pvbtn{display:none!important}
  body{background:#fff}header,.editor,#toast,#pg{display:none!important}
  .layout{display:block;height:auto}.preview{padding:0;overflow:visible}
  #scalerBox,#lbox{width:auto!important;height:auto!important}#scaler,#lscaler{transform:none!important}.sheet{box-shadow:none}
@@ -235,8 +237,10 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
  <hr><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
+ <button data-act="privacy">🔒 Privacy policy & Terms</button><button class="dng" data-act="resetAll">⚠ Reset all data (सब मिटाएँ)</button>
  <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json" aria-label="Restore backup (JSON)"><button data-act="closeDlg">Close</button></dialog>
 <dialog id="paydlg"><h2 style="margin-top:0">⭐ ProCV Pro</h2><p>सभी templates, बिना watermark, unlimited AI।</p><button class="pri" data-act="unlock">Unlock (demo)</button><button data-act="closeDlg">Later</button></dialog>
+<button id="pvbtn" data-act="pv" aria-label="Toggle preview">👁 Preview</button>
 <div id="toast"></div>
 
 <script src="library.js"></script>
@@ -304,10 +308,11 @@ function render(){
  $$('[data-tpl]').forEach(b=>b.classList.toggle('on',b.dataset.tpl===S.tpl));
  fit();renderCard();secUI();
 }
+function sheetH(){const p=$('#preview');if(getComputedStyle(p).display!=='none')return $('#sheet').offsetHeight;p.style.display='block';const h=$('#sheet').offsetHeight;p.style.display='';return h}
 function fit(){
- const p=$('#preview'),k=Math.min(1,(p.clientWidth-(innerWidth<900?16:32))/794);
+ const p=$('#preview');if(p.clientWidth<50)return;const k=Math.min(1,(p.clientWidth-(innerWidth<900?16:32))/794);
  [['#scaler','#scalerBox'],['#lscaler','#lbox']].forEach(([a,b])=>{const sc=$(a),bx=$(b);sc.style.transform=`scale(${k})`;bx.style.width=794*k+'px';bx.style.height=sc.offsetHeight*k+'px'});
- const pg=$('#sheet').offsetHeight/1123;$('#pg').textContent=`≈ ${Math.max(1,Math.round(pg*10)/10)} page${pg>1.05?'s':''}`;$('#pg').style.background=pg>2.05?'#dc2626':'#1f2430';
+ const pg=sheetH()/1123;$('#pg').textContent=`≈ ${Math.max(1,Math.round(pg*10)/10)} page${pg>1.05?'s':''}`;$('#pg').style.background=pg>2.05?'#dc2626':'#1f2430';
 }
 addEventListener('resize',fit);
 let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{save();render()},120)};
@@ -371,7 +376,7 @@ document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.d
 $('#cvsel').onchange=e=>{DB.cur=e.target.value;S=norm(DB.list[DB.cur].data);save();fill()};
 $$('[data-tab]').forEach(b=>b.onclick=()=>{
  $$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
- document.body.dataset.view=b.dataset.tab==='t6'?'letter':'cv';$('#layout').classList.toggle('studio',b.dataset.tab==='t8');
+ document.body.dataset.view=b.dataset.tab==='t6'?'letter':'cv';document.body.classList.toggle('st',b.dataset.tab==='t8');$('#layout').classList.toggle('studio',b.dataset.tab==='t8');
  if(b.dataset.tab==='t8')initStudio();fit();if(b.dataset.tab==='t7')renderCard();if(b.dataset.tab==='t9')renderLib()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tpl]');if(t){if(!isPro()&&!FREE_TPL.includes(t.dataset.tpl))return $('#paydlg').showModal();S.tpl=t.dataset.tpl;save();render();return}
@@ -416,7 +421,7 @@ const SAMPLE={name:'Rahul Sharma',title:'Senior Software Engineer',email:'rahul.
  edu:[{degree:'B.Tech, Computer Science',school:'VTU',year:'2018',score:'8.4 CGPA'}],projects:[{name:'ResumeBot',link:'github.com/rahulsharma/resumebot',desc:'Built an NLP tool that scores resumes against job descriptions'}]};
 const acts={
  sample(){S=norm({...S,...SAMPLE});fill();save()},
- print(b){const n=Math.ceil($('#sheet').offsetHeight/1123);if(n>2)toast(`CV ${n} pages का है – 1–2 pages बेहतर`);run(b,()=>pdfOut($('#sheet'),fname()+'.pdf'))},
+ print(b){const n=Math.ceil(sheetH()/1123);if(n>2)toast(`CV ${n} pages का है – 1–2 pages बेहतर`);run(b,()=>pdfOut($('#sheet'),fname()+'.pdf'))},
  printLetter(b){document.body.dataset.view='letter';run(b,()=>pdfOut($('#letter'),fname()+'_CoverLetter.pdf'))},
  printCard(){renderCard();document.body.classList.add('pc');print();setTimeout(()=>document.body.classList.remove('pc'),500)},
  rmphoto(){S.photo='';S.showPhoto=false;fill();save()},
@@ -425,12 +430,15 @@ const acts={
  mv(b){const i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=S.order.length)return;[S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();render()},
  hid(b){const k=b.dataset.sk;S.hidden[k]=!S.hidden[k];save();render()},
  applyType(){const t=TYPES[$('#ctype').value];S.order=t.order.slice();S.labels={...t.labels};S.hidden={};S.tpl=t.tpl;if(t.showDecl)S.showDecl=true;fill();save();toast('Format लागू: '+t.n)},
- fit1(){let f=S.fs;S.fs=1;for(f=1;f>=.8;f-=.02){S.fs=+f.toFixed(2);render();if($('#sheet').offsetHeight<=1126)break}$('[data-k=fs]').value=S.fs;save();toast($('#sheet').offsetHeight<=1126?'1 page में fit ✔':'पूरा fit नहीं हुआ – content घटाएँ')},
+ fit1(){let f=S.fs;S.fs=1;for(f=1;f>=.8;f-=.02){S.fs=+f.toFixed(2);render();if(sheetH()<=1126)break}$('[data-k=fs]').value=S.fs;save();toast(sheetH()<=1126?'1 page में fit ✔':'पूरा fit नहीं हुआ – content घटाएँ')},
  localSummary(){S.summary=`${S.title||'Professional'} with ${yrs()?yrs()+'+ years of':'strong'} experience${csv(S.skills).length?' in '+csv(S.skills).slice(0,4).join(', '):''}. Proven track record of delivering results, collaborating across teams and learning quickly. Seeking to contribute these strengths to a growth-oriented organisation.`;fill();save()},
  settings(){const c=cfg();$('#prov').value=c.provider;$('#key').value=c.key;$('#model').value=c.model;$('#dlg').showModal()},
  closeDlg(b){b.closest('dialog').close()},
  saveCfg(){localStorage.setItem(CK,JSON.stringify({provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim()}));$('#dlg').close();toast('Saved')},
  unlock(){localStorage.setItem('procv.pro','1');$('#paydlg').close();render();toast('Pro unlocked (demo)')},
+ pv(b){const on=document.body.classList.toggle('mp');b.textContent=on?'✏ Edit':'👁 Preview';scrollTo(0,0);$('#preview').scrollTop=0;fit()},
+ privacy(){location.href='privacy.html'},
+ resetAll(){if(!confirm('सारा डेटा (सभी CV, API key, settings) हमेशा के लिए मिट जाएगा। जारी रखें?'))return;Object.keys(localStorage).filter(k=>k.startsWith('procv')).forEach(k=>localStorage.removeItem(k));location.reload()},
  cvmenu(){$('#cvdlg').showModal()},
  cvNew(){const id='cv'+Date.now();DB.list[id]={name:'CV '+(Object.keys(DB.list).length+1),data:{}};DB.cur=id;S=norm({});fill();save();$('#cvdlg').close()},
  cvDup(){const id='cv'+Date.now();DB.list[id]={name:DB.list[DB.cur].name+' copy',data:JSON.parse(JSON.stringify(S))};DB.cur=id;S=norm(DB.list[id].data);fill();save();$('#cvdlg').close()},
@@ -462,7 +470,7 @@ function ats(){
  const c=[],add=(w,ok,sev,msg)=>c.push({w,ok:!!ok,sev,msg});
  const bl=S.exp.flatMap(e=>lines(e.bullets)),txt=[S.summary,...bl,S.achievements].join(' ');
  const pct=(a,b)=>b?a/b:0,verbR=pct(bl.filter(b=>VERBS.has(words(b)[0])).length,bl.length),numR=pct(bl.filter(b=>/\d/.test(b)).length,bl.length),lenR=pct(bl.filter(b=>{const n=words(b).length;return n>=8&&n<=28}).length,bl.length);
- const sw=words(S.summary).length,pages=$('#sheet').offsetHeight/1123,weak=[...new Set((txt.match(WEAK)||[]).map(x=>x.toLowerCase()))];
+ const sw=words(S.summary).length,pages=sheetH()/1123,weak=[...new Set((txt.match(WEAK)||[]).map(x=>x.toLowerCase()))];
  add(8,S.name&&S.email&&S.phone,'h','Name, email और phone तीनों भरें');
  add(10,!/\[[^\]]{1,25}\]/.test(allText()+S.skills),'h','CV में अधूरे [X] placeholders बचे हैं — उनकी जगह असली आँकड़े भरें या line हटाएँ');
  add(3,/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(S.email||'')&&!/\d{4,}/.test((S.email||'').split('@')[0]),'l','Professional email रखें (नाम-आधारित, बिना लंबे नंबरों के)');

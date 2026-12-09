@@ -17,3 +17,6 @@ Run: `python3 -m http.server 8080` → open http://localhost:8080 (works offline
 
 ## Next phases
 Canva-style graphic editor (Fabric.js/Konva), more templates, cover letter, DOCX export, cloud sync/login (Firebase), PNG export of cards.
+
+## Play Store publishing
+Step-by-step guide (privacy URL, upload key, signed AAB, listing text, data-safety answers): see `docs/PLAY_STORE.md`. Signed bundle: Actions → "Release AAB (Play Store)".

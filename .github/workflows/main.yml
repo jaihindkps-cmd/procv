@@ -15,14 +15,20 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p www
-          cp index.html library.js manifest.webmanifest sw.js icon-192.png icon-512.png www/
+          cp index.html library.js privacy.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
           cp -r lib www/
           npm init -y
           npm i @capacitor/core@^9.1.0 @capacitor/cli@^9.1.0 @capacitor/android@^9.1.0 @capacitor/filesystem@^9.0.0 @capacitor/share@^9.0.2
           node -e 'for (const p of ["core","cli","android","filesystem","share"]) console.log(p, require("@capacitor/"+p+"/package.json").version)'
-      - name: Create Android project and build
+      - name: Create Android project
+        run: npx cap add android
+      - name: App icon (best effort)
+        continue-on-error: true
         run: |
-          npx cap add android
+          npm i -D @capacitor/assets
+          npx capacitor-assets generate --android
+      - name: Build debug APK
+        run: |
           npx cap sync android
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
