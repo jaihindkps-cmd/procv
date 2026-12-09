@@ -102,6 +102,7 @@ body.st #pvbtn{display:none!important}
 <header>
  <h1>📄 ProCV</h1>
  <select id="cvsel" title="My CVs"></select>
+ <button data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button data-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
  <button data-act="cvmenu">⋯</button>
  <button data-act="settings">⚙</button>
  <button class="pri" data-act="print">⬇ PDF</button>
@@ -111,6 +112,9 @@ body.st #pvbtn{display:none!important}
  <div class="tabs"><button class="on" data-tab="t1">Details</button><button data-tab="t9">📚 Library</button><button data-tab="t2">Sections</button><button data-tab="t3">Design</button><button data-tab="t4">ATS</button><button data-tab="t5">AI Tools</button><button data-tab="t6">Cover Letter</button><button data-tab="t7">Card</button><button data-tab="t8">Studio</button></div>
 
  <div class="pane on" id="t1">
+  <div id="welcome" class="lcard" style="display:none;background:#eef2ff;border-color:#c7d2fe"><b>👋 ProCV में स्वागत है — 3 आसान कदम</b>
+   <ol style="margin:6px 0 4px;padding-left:20px;font-size:13px"><li><b>📚 Library</b> में अपनी industry/role चुनें और skills, बुलेट जोड़ें</li><li>नीचे नाम, संपर्क और experience भरें (पुराना CV हो तो import करें)</li><li><b>ATS</b> में score देखें, कमियाँ सुधारें और <b>⬇ PDF</b> लें</li></ol>
+   <div class="rowb"><button class="pri" data-act="goLib">Library खोलें</button><button data-act="sample">Sample देखें</button><button data-act="hideWelcome">छिपाएँ</button></div></div>
   <details open><summary>📥 पुराना CV import (PDF / TXT / paste)</summary>
    <input type="file" id="cvfile" aria-label="पुराना CV import (PDF / TXT)" accept=".pdf,.txt,.md" style="margin-top:6px">
    <textarea id="cvpaste" rows="3" placeholder="या CV का text यहाँ paste करें"></textarea>
@@ -229,10 +233,12 @@ body.st #pvbtn{display:none!important}
 </div>
 
 <dialog id="dlg"><h2 style="margin-top:0">AI Settings</h2>
- <label>Provider</label><select id="prov" aria-label="Provider"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select>
+ <label>AI mode</label><select id="mode" aria-label="AI mode"><option value="key">मेरी अपनी API key</option><option value="proxy">ProCV server (key की ज़रूरत नहीं)</option></select>
+ <div id="proxyBox"><label>Server URL</label><input id="proxy" aria-label="Server URL" placeholder="https://procv-ai.<you>.workers.dev"></div>
+ <div id="keyBox"><label>Provider</label><select id="prov" aria-label="Provider"><option value="gemini">Google Gemini</option><option value="claude">Anthropic Claude</option></select>
  <label>API key (सिर्फ़ आपके device में रहती है)</label><input id="key" type="password" aria-label="API key (सिर्फ़ आपके device में रहती है)">
- <label>Model</label><input id="model" aria-label="Model">
- <div class="note">Play Store पर बेचते समय key ऐप में नहीं, अपने backend proxy में रखें (README)।</div>
+ <label>Model</label><input id="model" aria-label="Model"></div>
+ <div class="note">ProCV server: key आपके सर्वर पर रहती है और हर device की रोज़ की सीमा होती है (server/README.md)।</div>
  <button class="pri" data-act="saveCfg">Save</button><button data-act="closeDlg">Close</button></dialog>
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
@@ -258,7 +264,10 @@ function loadDB(){try{const d=JSON.parse(localStorage.getItem('procv.db'));if(d&
  let old={};try{old=JSON.parse(localStorage.getItem('procv.v1')||'{}')}catch{}
  const id='cv'+Date.now();return{cur:id,list:{[id]:{name:'My CV',data:old}}}}
 let DB=loadDB(),S=norm(DB.list[DB.cur].data);
-const save=()=>{DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{toast('Storage full – photo छोटा करें')}};
+const H={u:[],r:[],last:null};
+function snap(){const j=JSON.stringify(S);if(j===H.last)return;if(H.last!==null){H.u.push(H.last);if(H.u.length>60)H.u.shift();H.r=[]}H.last=j}
+function hist(dir){const from=dir<0?H.u:H.r,to=dir<0?H.r:H.u;if(!from.length)return toast(dir<0?'और undo नहीं':'और redo नहीं');to.push(H.last);H.last=from.pop();S=norm(JSON.parse(H.last));DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{}fill()}
+const save=()=>{snap();DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{toast('Storage full – photo छोटा करें')}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
 const lines=t=>String(t||'').split('\n').map(x=>x.trim().replace(/^[-•*]\s*/,'')).filter(Boolean);
 const csv=t=>String(t||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
@@ -306,7 +315,7 @@ function render(){
  L.innerHTML=`<h1 style="color:var(--ac)">${esc(S.name)}</h1><div class="ct">${[S.email,S.phone,S.location].filter(Boolean).map(esc).join(' | ')}</div><div style="margin-top:1.4em">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div><div class="body">${esc(S.cl.text)}</div>`;
  document.documentElement.style.setProperty('--ac',S.accent);
  $$('[data-tpl]').forEach(b=>b.classList.toggle('on',b.dataset.tpl===S.tpl));
- fit();renderCard();secUI();
+ fit();renderCard();secUI();welcome();
 }
 function sheetH(){const p=$('#preview');if(getComputedStyle(p).display!=='none')return $('#sheet').offsetHeight;p.style.display='block';const h=$('#sheet').offsetHeight;p.style.display='';return h}
 function fit(){
@@ -363,7 +372,7 @@ function fill(){
  $$('[data-k]').forEach(el=>{const v=S[el.dataset.k];el.type==='checkbox'?el.checked=!!v:el.value=v??''});
  $$('[data-c]').forEach(el=>el.value=S.cl[el.dataset.c]||'');$('#cltext').value=S.cl.text||'';
  const sel=$('#cvsel');sel.innerHTML=Object.entries(DB.list).map(([id,v])=>`<option value="${id}" ${id===DB.cur?'selected':''}>${esc(v.name)}</option>`).join('');
- lists();render();
+ lists();render();welcome();
 }
 document.addEventListener('input',e=>{
  const el=e.target;
@@ -373,7 +382,7 @@ document.addEventListener('input',e=>{
  else if(el.id==='cltext'){S.cl.text=el.value;later()}
 });
 document.addEventListener('change',e=>{if(e.target.type==='checkbox'&&e.target.dataset.k){S[e.target.dataset.k]=e.target.checked;later()}});
-$('#cvsel').onchange=e=>{DB.cur=e.target.value;S=norm(DB.list[DB.cur].data);save();fill()};
+$('#cvsel').onchange=e=>{DB.cur=e.target.value;S=norm(DB.list[DB.cur].data);H.u=[];H.r=[];H.last=null;save();fill()};
 $$('[data-tab]').forEach(b=>b.onclick=()=>{
  $$('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.tab));
  document.body.dataset.view=b.dataset.tab==='t6'?'letter':'cv';document.body.classList.toggle('st',b.dataset.tab==='t8');$('#layout').classList.toggle('studio',b.dataset.tab==='t8');
@@ -432,13 +441,15 @@ const acts={
  applyType(){const t=TYPES[$('#ctype').value];S.order=t.order.slice();S.labels={...t.labels};S.hidden={};S.tpl=t.tpl;if(t.showDecl)S.showDecl=true;fill();save();toast('Format लागू: '+t.n)},
  fit1(){let f=S.fs;S.fs=1;for(f=1;f>=.8;f-=.02){S.fs=+f.toFixed(2);render();if(sheetH()<=1126)break}$('[data-k=fs]').value=S.fs;save();toast(sheetH()<=1126?'1 page में fit ✔':'पूरा fit नहीं हुआ – content घटाएँ')},
  localSummary(){S.summary=`${S.title||'Professional'} with ${yrs()?yrs()+'+ years of':'strong'} experience${csv(S.skills).length?' in '+csv(S.skills).slice(0,4).join(', '):''}. Proven track record of delivering results, collaborating across teams and learning quickly. Seeking to contribute these strengths to a growth-oriented organisation.`;fill();save()},
- settings(){const c=cfg();$('#prov').value=c.provider;$('#key').value=c.key;$('#model').value=c.model;$('#dlg').showModal()},
+ settings(){const c=cfg();$('#mode').value=c.mode;$('#proxy').value=c.proxy;modeUI();$('#prov').value=c.provider;$('#key').value=c.key;$('#model').value=c.model;$('#dlg').showModal()},
  closeDlg(b){b.closest('dialog').close()},
- saveCfg(){localStorage.setItem(CK,JSON.stringify({provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim()}));$('#dlg').close();toast('Saved')},
+ saveCfg(){localStorage.setItem(CK,JSON.stringify({mode:$('#mode').value,proxy:$('#proxy').value.trim(),provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim()}));$('#dlg').close();toast('Saved')},
  unlock(){localStorage.setItem('procv.pro','1');$('#paydlg').close();render();toast('Pro unlocked (demo)')},
  pv(b){const on=document.body.classList.toggle('mp');b.textContent=on?'✏ Edit':'👁 Preview';scrollTo(0,0);$('#preview').scrollTop=0;fit()},
  privacy(){location.href='privacy.html'},
  resetAll(){if(!confirm('सारा डेटा (सभी CV, API key, settings) हमेशा के लिए मिट जाएगा। जारी रखें?'))return;Object.keys(localStorage).filter(k=>k.startsWith('procv')).forEach(k=>localStorage.removeItem(k));location.reload()},
+ goLib(){$('[data-tab=t9]').click()},hideWelcome(){localStorage.setItem('procv.seen','1');welcome()},
+ undo(){hist(-1)},redo(){hist(1)},
  cvmenu(){$('#cvdlg').showModal()},
  cvNew(){const id='cv'+Date.now();DB.list[id]={name:'CV '+(Object.keys(DB.list).length+1),data:{}};DB.cur=id;S=norm({});fill();save();$('#cvdlg').close()},
  cvDup(){const id='cv'+Date.now();DB.list[id]={name:DB.list[DB.cur].name+' copy',data:JSON.parse(JSON.stringify(S))};DB.cur=id;S=norm(DB.list[id].data);fill();save();$('#cvdlg').close()},
@@ -500,8 +511,16 @@ function ats(){
 }
 
 /* ---------- AI ---------- */
-const cfg=()=>{try{return {provider:'gemini',key:'',model:'gemini-2.0-flash',...JSON.parse(localStorage.getItem(CK)||'{}')}}catch{return {provider:'gemini',key:'',model:'gemini-2.0-flash'}}};
+const PROXY='';/* अपना Worker deploy करने के बाद यहाँ URL डालें: सभी यूज़र बिना key के AI इस्तेमाल कर सकेंगे */
+const CFG0={mode:PROXY?'proxy':'key',proxy:PROXY,provider:'gemini',key:'',model:'gemini-2.0-flash'};
+const cfg=()=>{try{return {...CFG0,...JSON.parse(localStorage.getItem(CK)||'{}')}}catch{return {...CFG0}}};
+const modeUI=()=>{const m=$('#mode').value;$('#proxyBox').style.display=m==='proxy'?'block':'none';$('#keyBox').style.display=m==='proxy'?'none':'block'};
+$('#mode').onchange=modeUI;
+const devId=()=>{let d=localStorage.getItem('procv.dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('procv.dev',d)}return d};
 async function ai(prompt){
+ const cp=cfg();if(cp.mode==='proxy'){const url=cp.proxy||PROXY;if(!url){acts.settings();throw new Error('⚙ में Server URL डालें')}
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,device:devId()})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j.text||''}
  const c=cfg();if(!c.key){acts.settings();throw new Error('पहले ⚙ में API key डालें')}
  if(c.provider==='gemini'){
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
@@ -638,7 +657,10 @@ acts.aiProjBul=b=>run(b,async()=>{const t=$('#libProj').value.trim();if(!t)retur
  const r=await ai(`Turn this description into 3-5 ATS-friendly resume bullets for a ${$('#libRole').value} in ${curInd().n}. ${RULES} Use [X] placeholders where a number is unknown (do not make numbers up). Return only bullets, one per line.\n\n${t}`);addBullets(lines(r))});
 libInit();
 
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();hist(-1)}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();hist(1)}});
+/* ---------- onboarding ---------- */
+function welcome(){const w=$('#welcome');if(!w)return;w.style.display=(S.name||S.exp.length||localStorage.getItem('procv.seen'))?'none':'block'}
 /* ---------- boot ---------- */
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});
-fill();
+fill();H.last=JSON.stringify(S);
 </script></body></html>

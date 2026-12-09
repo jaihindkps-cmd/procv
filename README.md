@@ -20,3 +20,6 @@ Canva-style graphic editor (Fabric.js/Konva), more templates, cover letter, DOCX
 
 ## Play Store publishing
 Step-by-step guide (privacy URL, upload key, signed AAB, listing text, data-safety answers): see `docs/PLAY_STORE.md`. Signed bundle: Actions → "Release AAB (Play Store)".
+
+## AI for all users (no key needed)
+Deploy the Cloudflare Worker in `server/` (see `server/README.md`), then set `const PROXY=` in index.html. Users can still use their own key from ⚙.
