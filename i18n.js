@@ -110,6 +110,13 @@ const D=[
 ['🌐 Language: हिंदी + English ⇄ English only','🌐 Language: English only ⇄ Hindi + English'],
 ['आज की AI सीमा पूरी हो गई','Today\'s AI limit reached'],
 ['कल फिर कोशिश करें।','Try again tomorrow.'],
+['Bars/Dots के लिए skill के आगे level लिखें:','For Bars/Dots add a level after each skill:'],
+['(1–5)। ATS PDF/text में सिर्फ़ नाम जाता है।','(1–5). ATS PDF/text include only the name.'],
+['किस भाषा में translate करें? (Hindi, Arabic, German, French…)','Translate into which language? (Hindi, Arabic, German, French…)'],
+['Translate CV (नई copy)','Translate CV (new copy)'],
+['Translated copy बनी ✔','Translated copy created ✔'],
+['Translate हो रहा है…','Translating…'],
+['Image बन रही है…','Creating image…'],
 ['छिपाएँ','Hide']
 ].sort((a,b)=>b[0].length-a[0].length);
 const SHORT={'लें':'download.','न लिखें':'','CV में':''};

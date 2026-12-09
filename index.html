@@ -50,7 +50,7 @@ details{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:10
 dialog{border:0;border-radius:12px;padding:16px;max-width:430px;width:92vw}dialog button{margin:3px 0;width:100%;text-align:left}
 #scalerBox,#lbox{margin:0 auto}#scaler,#lscaler{width:794px;transform-origin:top left}
 body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:none}
-.sheet{width:794px;min-height:1123px;background:#fff;color:#1a1a1a;box-shadow:0 2px 14px rgba(0,0,0,.18);position:relative;font-size:calc(12.5px*var(--fs,1));line-height:var(--lh,1.4);padding:calc(40px*var(--pad,1)) calc(44px*var(--pad,1));-webkit-print-color-adjust:exact;print-color-adjust:exact;box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}
+.sheet{display:flow-root;width:794px;min-height:1123px;background:#fff;color:#1a1a1a;box-shadow:0 2px 14px rgba(0,0,0,.18);position:relative;font-size:calc(12.5px*var(--fs,1));line-height:var(--lh,1.4);padding:calc(40px*var(--pad,1)) calc(44px*var(--pad,1));-webkit-print-color-adjust:exact;print-color-adjust:exact;box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}
 .sheet h1{margin:0;font-size:2.4em;line-height:1.1}
 .sheet h3{margin:1.1em 0 .45em;font-size:.95em;letter-spacing:.09em;text-transform:uppercase;color:var(--ac);border-bottom:1.5px solid var(--ac);padding-bottom:.25em}
 .sheet .ti{font-size:1.2em;color:#444;margin-top:.2em}.sheet .ct{font-size:.95em;color:#444;margin-top:.45em}
@@ -76,6 +76,27 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 .t-mono aside h3{color:var(--ac)}
 .sheet aside{padding:2.6em 1.6em;font-size:.97em}.sheet aside div{margin:.25em 0}.sheet aside img.ph{display:block;margin:0 auto 1.2em;width:10em;height:10em}
 .sheet main{padding:2.6em 2.4em 2.6em 2.2em}
+@font-face{font-family:'Inter';src:url(lib/fonts/inter-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Inter';src:url(lib/fonts/inter-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Poppins';src:url(lib/fonts/poppins-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Poppins';src:url(lib/fonts/poppins-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Lora';src:url(lib/fonts/lora-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Lora';src:url(lib/fonts/lora-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Playfair Display';src:url(lib/fonts/playfair-display-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Playfair Display';src:url(lib/fonts/playfair-display-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Montserrat';src:url(lib/fonts/montserrat-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Montserrat';src:url(lib/fonts/montserrat-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}@font-face{font-family:'Merriweather';src:url(lib/fonts/merriweather-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}@font-face{font-family:'Merriweather';src:url(lib/fonts/merriweather-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+.sheet .ic{width:1em;height:1em;vertical-align:-.15em;margin-right:.35em;color:var(--ac)}.sheet .ct span{white-space:nowrap}.sheet .sp{display:inline-block;width:1.2em}
+.t-banner .hd .ic,.t-creative .hd .ic,.t-modern aside .ic{color:#fff}
+.skl{display:grid;grid-template-columns:1fr 1fr;gap:.35em 1.4em}.skl.sd{grid-template-columns:1fr}
+.sk{display:flex;align-items:center;justify-content:space-between;gap:.6em}.sk span{flex:1}
+.sb{display:block;width:42%;height:.45em;background:#e5e7eb;border-radius:9px;overflow:hidden}.sb b{display:block;height:100%;background:var(--ac)}
+.sdots{display:flex;gap:.25em}.sdots b{width:.6em;height:.6em;border-radius:50%;background:#e5e7eb}.sdots b.on{background:var(--ac)}
+.t-modern aside .sb,.t-modern aside .sdots b{background:#ffffff55}.t-modern aside .sb b,.t-modern aside .sdots b.on{background:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:.35em}.tags span{border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:.05em .7em;font-size:.92em}.t-modern aside .tags span{border-color:#fff;color:#fff}
+.t-elegant .hd{flex-direction:column;text-align:center;gap:8px;padding-bottom:.9em;border-bottom:3px double var(--ac)}
+.t-elegant h1{font-weight:400;letter-spacing:.12em;text-transform:uppercase;font-size:2.2em}
+.t-elegant h3{border:0;color:#222;letter-spacing:.2em;display:flex;align-items:center;gap:.8em}.t-elegant h3::before,.t-elegant h3::after{content:'';flex:1;height:1px;background:var(--ac)}
+.t-creative .hd{margin:calc(-40px*var(--pad,1)) calc(-44px*var(--pad,1)) 1em;padding:2em calc(44px*var(--pad,1)) 1.6em;background:var(--ac);color:#fff;border-bottom-left-radius:60px}
+.t-creative .hd .ti,.t-creative .hd .ct{color:#ffffffde}.t-creative .hd img.ph{border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.t-creative h3{border:0;border-left:5px solid var(--ac);padding:.15em 0 .15em .6em;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 12%,#fff),#fff)}
+.t-bold .hd{margin:calc(-40px*var(--pad,1)) calc(-44px*var(--pad,1)) 1em;padding:2em calc(44px*var(--pad,1));background:#111827;color:#fff;border-bottom:6px solid var(--ac)}
+.t-bold h1{font-size:2.8em}.t-bold .hd .ti{color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.08em}.t-bold .hd .ct{color:#d1d5db}
+.t-bold h3{color:#111827;border-bottom:3px solid var(--ac);display:inline-block;padding-right:1.2em}
+.t-info{padding:0;display:grid;grid-template-columns:255px 1fr;background:linear-gradient(to right,color-mix(in srgb,var(--ac) 10%,#fff) 0 255px,#fff 255px)}
+.t-info aside h3{color:var(--ac)}.t-info aside img.ph{border:4px solid var(--ac)}
+.t-info main h3{display:flex;align-items:center;gap:.5em;border:0}.t-info main h3::before{content:'';width:.8em;height:.8em;border-radius:50%;background:var(--ac)}
 .wm{position:absolute;bottom:10px;right:16px;font-size:10px;color:#aaa}
 .lt h1{font-size:1.9em}.lt .body{white-space:pre-wrap;margin-top:1.6em;font-size:1.05em;line-height:1.6}
 .card{width:90mm;height:54mm;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.2);position:relative;overflow:hidden;font-size:8.5pt;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -126,6 +147,7 @@ body.st #pvbtn{display:none!important}
   <div class="g2"><div><label>City, Country</label><input data-k="location" aria-label="City, Country"></div><div><label>Total experience (years)</label><input data-k="years" placeholder="खाली = auto" aria-label="Total experience (years)"></div></div>
   <label>Links (comma separated: LinkedIn, GitHub, portfolio)</label><input data-k="links" aria-label="Links (comma separated: LinkedIn, GitHub, portfolio)">
   <label>Photo</label><input type="file" id="photo" accept="image/*" aria-label="Photo"><div class="rowb"><button data-act="rmphoto">Remove photo</button></div>
+  <div id="cropBox" style="display:none" class="g2"><div><label>Zoom</label><input type="range" data-k="pz" min="1" max="3" step=".05" aria-label="Photo zoom"></div><div><label>Left ↔ Right</label><input type="range" data-k="px" min="-1" max="1" step=".05" aria-label="Photo horizontal"></div><div><label>Up ↕ Down</label><input type="range" data-k="py" min="-1" max="1" step=".05" aria-label="Photo vertical"></div></div>
   <details><summary>🇮🇳 More personal details (Indian / Govt format)</summary>
    <div class="g2"><div><label>Date of birth</label><input data-k="dob" placeholder="12 Aug 1998" aria-label="Date of birth"></div><div><label>Gender</label><select data-k="gender" aria-label="Gender"><option value=""></option><option>Male</option><option>Female</option><option>Other</option></select></div>
    <div><label>Marital status</label><input data-k="marital" aria-label="Marital status"></div><div><label>Nationality</label><input data-k="nationality" aria-label="Nationality"></div></div>
@@ -170,8 +192,10 @@ body.st #pvbtn{display:none!important}
   <h2>Template</h2><div class="tpls" id="tplGrid"></div>
   <div class="note">ऑनलाइन portals के लिए Classic / Compact / Minimal / Executive / Timeline चुनें (single column = ATS-safe)। Modern/Slate (2-column) सीधे HR/email के लिए।</div>
   <label>Accent colour</label><input type="color" data-k="accent" aria-label="Accent colour"><div class="sw" id="sw"></div>
-  <div class="g2"><div><label>Font</label><select data-k="font" aria-label="Font"><option>Arial</option><option>Calibri, Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Trebuchet MS</option><option>Tahoma</option></select></div>
+  <div class="g2"><div><label>Font</label><select data-k="font" aria-label="Font"><option>Arial</option><option>Calibri, Arial</option><option>Georgia</option><option>Verdana</option><option>Times New Roman</option><option>Trebuchet MS</option><option>Tahoma</option><option value="Inter, Arial">Inter</option><option value="Poppins, Arial">Poppins</option><option value="Montserrat, Arial">Montserrat</option><option value="Lora, Georgia">Lora</option><option value="Merriweather, Georgia">Merriweather</option><option value="'Playfair Display', Georgia">Playfair Display</option></select></div>
   <div><label>Photo shape</label><select data-k="shape" aria-label="Photo shape"><option value="circle">Circle</option><option value="round">Rounded</option><option value="square">Square</option></select></div></div>
+  <div class="g2"><div><label>Skills style</label><select data-k="skillStyle" aria-label="Skills style"><option value="text">Text (ATS best)</option><option value="tags">Tags</option><option value="bars">Bars</option><option value="dots">Dots</option></select></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" data-k="icons"> Contact icons</label></div></div>
+  <div class="note">Bars/Dots के लिए skill के आगे level लिखें: <b>Python:4</b>, <b>Excel:5</b> (1–5)। ATS PDF/text में सिर्फ़ नाम जाता है।</div>
   <label>Text size</label><input type="range" data-k="fs" min=".8" max="1.2" step=".02" aria-label="Text size">
   <label>Line spacing</label><input type="range" data-k="lh" min="1.2" max="1.7" step=".05" aria-label="Line spacing">
   <label>Margins</label><input type="range" data-k="pad" min=".6" max="1.3" step=".05" aria-label="Margins">
@@ -188,7 +212,7 @@ body.st #pvbtn{display:none!important}
  <div class="pane" id="t5">
   <div class="note">AI tools के लिए ⚙ में API key डालें। Target role/job ATS टैब के Job description से भी लिया जाता है।</div>
   <label>Target role / company (optional)</label><input id="tgt" placeholder="Data Analyst @ Infosys" aria-label="Target role / company (optional)">
-  <div class="rowb"><button data-act="aiTailor">🎯 Tailor CV to job</button><button data-act="aiTool" data-w="linkedin">LinkedIn headline + About</button><button data-act="aiTool" data-w="interview">Interview Q&A</button><button data-act="aiTool" data-w="gap">Skill gap + 30-day plan</button><button data-act="aiTool" data-w="salary">Salary negotiation</button><button data-act="aiTool" data-w="msg">Recruiter message / email</button></div>
+  <div class="rowb"><button data-act="aiTailor">🎯 Tailor CV to job</button><button data-act="aiTool" data-w="linkedin">LinkedIn headline + About</button><button data-act="aiTool" data-w="interview">Interview Q&A</button><button data-act="aiTool" data-w="gap">Skill gap + 30-day plan</button><button data-act="aiTool" data-w="salary">Salary negotiation</button><button data-act="aiTranslate">🌐 Translate CV (नई copy)</button><button data-act="aiTool" data-w="msg">Recruiter message / email</button></div>
   <div id="aiOut"></div>
   <h2>Career coach</h2><textarea id="ask" rows="2" placeholder="जैसे: मेरे CV में क्या कमी है?"></textarea>
   <div class="rowb"><button data-act="aiAsk">Ask</button></div><div id="askOut"></div>
@@ -243,7 +267,7 @@ body.st #pvbtn{display:none!important}
  <button class="pri" data-act="saveCfg">Save</button><button data-act="closeDlg">Close</button></dialog>
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
- <hr><button data-act="pdfAts">📄 ATS PDF (text, single-column)</button><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
+ <hr><button data-act="pdfAts">📄 ATS PDF (text, single-column)</button><button data-act="exPng">🖼 CV as PNG image (WhatsApp/LinkedIn)</button><button data-act="exHtml">🌐 Web resume (HTML, share/host)</button><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
  <button data-act="lang">🌐 Language: हिंदी + English ⇄ English only</button><button data-act="privacy">🔒 Privacy policy & Terms</button><button class="dng" data-act="resetAll">⚠ Reset all data (सब मिटाएँ)</button>
  <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json" aria-label="Restore backup (JSON)"><button data-act="closeDlg">Close</button></dialog>
 <dialog id="paydlg"><h2 style="margin-top:0">⭐ ProCV Pro</h2><p>सभी templates, बिना watermark, unlimited AI।</p><button class="pri" data-act="unlock">Unlock (demo)</button><button data-act="closeDlg">Later</button></dialog>
@@ -263,7 +287,7 @@ const isPro=()=>!MONETIZE||localStorage.getItem('procv.pro')==='1';
 const native=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const ALL=['summary','skills','exp','projects','edu','certs','achievements','volunteer','languages','hobbies','personal','refs','declaration','custom'];
 const blank={name:'',title:'',email:'',phone:'',location:'',years:'',links:'',summary:'',photo:'',skills:'',languages:'',certs:'',achievements:'',volunteer:'',hobbies:'',refs:'',customTitle:'',customText:'',dob:'',gender:'',marital:'',nationality:'',father:'',address:'',place:'',showDecl:false,
- exp:[],edu:[],projects:[],tpl:'classic',accent:'#4f46e5',showPhoto:false,font:'Arial',shape:'circle',fs:1,lh:1.4,pad:1,order:ALL.slice(),hidden:{},labels:{},cl:{company:'',role:'',manager:'',notes:'',text:''}};
+ exp:[],edu:[],projects:[],tpl:'classic',accent:'#4f46e5',showPhoto:false,font:'Arial',shape:'circle',fs:1,lh:1.4,pad:1,order:ALL.slice(),hidden:{},labels:{},cl:{company:'',role:'',manager:'',notes:'',text:''},skillStyle:'text',icons:false,photoSrc:'',pz:1,px:0,py:0};
 const norm=d=>{const x={...blank,...d,cl:{...blank.cl,...(d&&d.cl)}};x.order=[...(x.order||[]).filter(k=>ALL.includes(k)),...ALL.filter(k=>!(x.order||[]).includes(k))];x.hidden=x.hidden||{};x.labels=x.labels||{};return x};
 function loadDB(){try{const d=JSON.parse(localStorage.getItem('procv.db'));if(d&&d.list&&d.list[d.cur])return d}catch{}
  let old={};try{old=JSON.parse(localStorage.getItem('procv.v1')||'{}')}catch{}
@@ -274,6 +298,8 @@ function snap(){const j=JSON.stringify(S);if(j===H.last)return;if(H.last!==null)
 function hist(dir){const from=dir<0?H.u:H.r,to=dir<0?H.r:H.u;if(!from.length)return toast(dir<0?'और undo नहीं':'और redo नहीं');to.push(H.last);H.last=from.pop();S=norm(JSON.parse(H.last));DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{}fill()}
 const save=()=>{snap();DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{toast('Storage full – photo छोटा करें')}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
+const skP=x=>{const m=String(x).match(/^(.*?)\s*[:|]\s*([1-5])\s*$/);return m?{n:m[1].trim(),l:+m[2]}:{n:String(x).trim(),l:0}};
+const sk=()=>csv(S.skills).map(x=>skP(x).n);
 const lines=t=>String(t||'').split('\n').map(x=>x.trim().replace(/^[-•*]\s*/,'')).filter(Boolean);
 const csv=t=>String(t||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 const ul=t=>{const l=lines(t);return l.length?`<ul>${l.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''};
@@ -289,7 +315,10 @@ function body(k,side){
  const s=S,divs=a=>a.map(x=>`<div>${side==='skills'?'• ':''}${esc(x)}</div>`).join('');
  switch(k){
   case 'summary':return s.summary?`<p>${esc(s.summary)}</p>`:'';
-  case 'skills':{const a=csv(s.skills);return !a.length?'':side?a.map(x=>`<div>• ${esc(x)}</div>`).join(''):`<p>${a.map(esc).join(' • ')}</p>`}
+  case 'skills':{const a=csv(s.skills).map(skP);if(!a.length)return '';const st=s.skillStyle||'text';
+   if(st==='bars'||st==='dots')return `<div class="skl${side?' sd':''}">`+a.map(x=>`<div class="sk"><span>${esc(x.n)}</span>${x.l?(st==='bars'?`<i class="sb"><b style="width:${x.l*20}%"></b></i>`:`<i class="sdots">${[1,2,3,4,5].map(j=>`<b class="${j<=x.l?'on':''}"></b>`).join('')}</i>`):''}</div>`).join('')+'</div>';
+   if(st==='tags')return `<div class="tags">${a.map(x=>`<span>${esc(x.n)}</span>`).join('')}</div>`;
+   return side?a.map(x=>`<div>• ${esc(x.n)}</div>`).join(''):`<p>${a.map(x=>esc(x.n)).join(' • ')}</p>`}
   case 'exp':return s.exp.filter(e=>e.role||e.company).map(e=>`<div class="it"><div class="r"><b>${esc(e.role)}</b><i>${esc([e.start,e.end].filter(Boolean).join(' – '))}</i></div><div class="co">${esc([e.company,e.loc].filter(Boolean).join(', '))}</div>${ul(e.bullets)}</div>`).join('');
   case 'edu':return s.edu.filter(e=>e.degree||e.school).map(e=>`<div class="it"><div class="r"><b>${esc(e.degree)}</b><i>${esc(e.year)}</i></div><div class="co">${esc([e.school,e.score].filter(Boolean).join(' · '))}</div></div>`).join('');
   case 'projects':return s.projects.filter(p=>p.name).map(p=>`<div class="it"><div class="r"><b>${esc(p.name)}</b><i>${esc(p.link)}</i></div>${ul(p.desc)}</div>`).join('');
@@ -302,15 +331,18 @@ function body(k,side){
   case 'declaration':return s.showDecl?`<p>${esc(DECL)}</p><div class="r" style="margin-top:.8em"><span>Place: ${esc(s.place||s.location)}<br>Date: ${new Date().toLocaleDateString('en-GB')}</span><b>${esc(s.name)}</b></div>`:'';
   case 'custom':return ul(s.customText);
  }return ''}
+const IC={mail:'<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',phone:'<path d="M6.5 3h3l1.5 4.5-2.2 1.4a11 11 0 0 0 5.3 5.3l1.4-2.2L20 13.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 5a2 2 0 0 1 2-2z"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'};
+const ico=k=>S.icons?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
+const contacts=()=>[[S.email,'mail'],[S.phone,'phone'],[S.location,'pin'],...csv(S.links).map(l=>[l,'link'])].filter(x=>x[0]);
 function build(){
- const s=S,tp=s.tpl,sd=tp==='modern'||tp==='mono';
+ const s=S,tp=s.tpl,sd=['modern','mono','info'].includes(tp);
  const photo=s.showPhoto&&s.photo?`<img class="ph" src="${s.photo}" alt="">`:'';
  const contact=[s.email,s.phone,s.location,...csv(s.links)].filter(Boolean);
  const vis=s.order.filter(k=>!s.hidden[k]);
  const sec=(k,side)=>{const h=body(k,side);return h?`<section class="s-${k}"><h3>${esc(label(k))}</h3>${h}</section>`:''};
  if(sd){const L=vis.filter(k=>SIDE.includes(k)),M=vis.filter(k=>!SIDE.includes(k));
-  return `<aside>${photo}<section><h3>Contact</h3>${contact.map(c=>`<div>${esc(c)}</div>`).join('')}</section>${L.map(k=>sec(k,true)).join('')}</aside><main><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div>${M.map(k=>sec(k)).join('')}</main>`}
- return `<div class="hd">${photo}<div><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div><div class="ct">${contact.map(esc).join(' &nbsp;|&nbsp; ')}</div></div></div>`+vis.map(k=>sec(k)).join('');
+  return `<aside>${photo}<section><h3>Contact</h3>${contacts().map(([v,k])=>`<div>${ico(k)}${esc(v)}</div>`).join('')}</section>${L.map(k=>sec(k,true)).join('')}</aside><main><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div>${M.map(k=>sec(k)).join('')}</main>`}
+ return `<div class="hd">${photo}<div><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div><div class="ct">${contacts().map(([v,k])=>`<span>${ico(k)}${esc(v)}</span>`).join(s.icons?'<span class="sp"></span>':' &nbsp;|&nbsp; ')}</div></div></div>`+vis.map(k=>sec(k)).join('');
 }
 function render(){
  const sh=$('#sheet');sh.className=`sheet t-${S.tpl} sh-${S.shape||'circle'}`;
@@ -332,7 +364,7 @@ addEventListener('resize',fit);
 let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{save();render()},120)};
 
 /* ---------- templates, presets, sections ---------- */
-const TPLS=[['classic','Classic','✅'],['compact','Compact','✅'],['minimal','Minimal','✅'],['executive','Executive','✅'],['timeline','Timeline','✅'],['banner','Banner','✅'],['modern','Modern','2-col'],['mono','Slate','2-col']];
+const TPLS=[['classic','Classic','✅'],['compact','Compact','✅'],['minimal','Minimal','✅'],['executive','Executive','✅'],['timeline','Timeline','✅'],['banner','Banner','✅'],['elegant','Elegant','✅'],['creative','Creative','✅'],['bold','Bold','✅'],['modern','Modern','2-col'],['mono','Slate','2-col'],['info','Infographic','2-col']];
 $('#tplGrid').innerHTML=TPLS.map(t=>`<button data-tpl="${t[0]}">${t[1]}<br><small>${t[2]}</small></button>`).join('');
 $('#sw').innerHTML=['#4f46e5','#0f766e','#b91c1c','#1d4ed8','#9333ea','#c2410c','#111827','#0e7490'].map(c=>`<i data-sw="${c}" style="background:${c}"></i>`).join('');
 const ord=first=>[...first,...ALL.filter(k=>!first.includes(k))];
@@ -379,6 +411,7 @@ function fill(){
  $$('[data-k]').forEach(el=>{const v=S[el.dataset.k];el.type==='checkbox'?el.checked=!!v:el.value=v??''});
  $$('[data-c]').forEach(el=>el.value=S.cl[el.dataset.c]||'');$('#cltext').value=S.cl.text||'';
  const sel=$('#cvsel');sel.innerHTML=Object.entries(DB.list).map(([id,v])=>`<option value="${id}" ${id===DB.cur?'selected':''}>${esc(v.name)}</option>`).join('');
+ $('#cropBox').style.display=S.photoSrc?'grid':'none';
  lists();render();welcome();
 }
 document.addEventListener('input',e=>{
@@ -398,11 +431,14 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tpl]');if(t){if(!isPro()&&!FREE_TPL.includes(t.dataset.tpl))return $('#paydlg').showModal();S.tpl=t.dataset.tpl;save();render();return}
  const w=e.target.closest('[data-sw]');if(w){S.accent=w.dataset.sw;$('[data-k=accent]').value=S.accent;save();render();return}
  const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act])acts[b.dataset.act](b)});
+function cropPhoto(){if(!S.photoSrc)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d'),w=im.width,h=im.height,m=Math.min(w,h)/(S.pz||1);
+ x.drawImage(im,(w-m)/2*(1+(+S.px||0)),(h-m)/2*(1+(+S.py||0)),m,m,0,0,320,320);S.photo=c.toDataURL('image/jpeg',.88);save();render()};im.src=S.photoSrc}
 $('#photo').onchange=e=>{
  const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{
-  const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
-  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,320,320);S.photo=c.toDataURL('image/jpeg',.85);S.showPhoto=true;fill();save();URL.revokeObjectURL(im.src)};
+  const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  S.photoSrc=c.toDataURL('image/jpeg',.85);S.pz=1;S.px=0;S.py=0;S.showPhoto=true;URL.revokeObjectURL(im.src);fill();cropPhoto()};
  im.src=URL.createObjectURL(f)};
+document.addEventListener('input',e=>{if(['pz','px','py'].includes(e.target.dataset.k))cropPhoto()});
 
 /* ---------- files / export ---------- */
 async function saveBlob(name,blob){
@@ -438,7 +474,7 @@ async function textPdf(){
  y+=3;doc.setDrawColor(...ac);doc.setLineWidth(1.6);doc.line(M,y,W-M,y);y+=6;
  S.order.filter(k=>!S.hidden[k]&&body(k,false)).forEach(k=>{head(label(k));
   if(k==='summary')para(S.summary);
-  else if(k==='skills')para(csv(S.skills).join('  |  '));
+  else if(k==='skills')para(sk().join('  |  '));
   else if(k==='exp')S.exp.filter(e=>e.role||e.company).forEach(e=>{row(e.role||e.company,[e.start,e.end].filter(Boolean).join(' - '));para([e.company,e.loc].filter(Boolean).join(', '),9.5,'italic',[70,70,70]);lines(e.bullets).forEach(bul);y+=4});
   else if(k==='edu')S.edu.filter(e=>e.degree||e.school).forEach(e=>{row(e.degree||e.school,e.year);para([e.school,e.score].filter(Boolean).join(' | '),9.5,'normal',[70,70,70]);y+=3});
   else if(k==='projects')S.projects.filter(x=>x.name).forEach(x=>{row(x.name,x.link);lines(x.desc).forEach(bul);y+=3});
@@ -473,14 +509,14 @@ const acts={
  pdfAts(b){const d=$('#pdfdlg');if(d.open)d.close();run(b,atsPdf)},
  printLetter(b){document.body.dataset.view='letter';run(b,()=>pdfOut($('#letter'),fname()+'_CoverLetter.pdf'))},
  printCard(){renderCard();document.body.classList.add('pc');print();setTimeout(()=>document.body.classList.remove('pc'),500)},
- rmphoto(){S.photo='';S.showPhoto=false;fill();save()},
+ rmphoto(){S.photo='';S.photoSrc='';S.showPhoto=false;fill();save()},
  add(b){S[b.dataset.l].push({});lists();save();render()},
  del(b){S[b.dataset.l].splice(+b.dataset.i,1);lists();save();render()},
  mv(b){const i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=S.order.length)return;[S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();render()},
  hid(b){const k=b.dataset.sk;S.hidden[k]=!S.hidden[k];save();render()},
  applyType(){const t=TYPES[$('#ctype').value];S.order=t.order.slice();S.labels={...t.labels};S.hidden={};S.tpl=t.tpl;if(t.showDecl)S.showDecl=true;fill();save();toast('Format लागू: '+t.n)},
  fit1(){let f=S.fs;S.fs=1;for(f=1;f>=.8;f-=.02){S.fs=+f.toFixed(2);render();if(sheetH()<=1126)break}$('[data-k=fs]').value=S.fs;save();toast(sheetH()<=1126?'1 page में fit ✔':'पूरा fit नहीं हुआ – content घटाएँ')},
- localSummary(){S.summary=`${S.title||'Professional'} with ${yrs()?yrs()+'+ years of':'strong'} experience${csv(S.skills).length?' in '+csv(S.skills).slice(0,4).join(', '):''}. Proven track record of delivering results, collaborating across teams and learning quickly. Seeking to contribute these strengths to a growth-oriented organisation.`;fill();save()},
+ localSummary(){S.summary=`${S.title||'Professional'} with ${yrs()?yrs()+'+ years of':'strong'} experience${sk().length?' in '+sk().slice(0,4).join(', '):''}. Proven track record of delivering results, collaborating across teams and learning quickly. Seeking to contribute these strengths to a growth-oriented organisation.`;fill();save()},
  settings(){const c=cfg();$('#mode').value=c.mode;$('#proxy').value=c.proxy;modeUI();$('#prov').value=c.provider;$('#key').value=c.key;$('#model').value=c.model;$('#dlg').showModal()},
  closeDlg(b){b.closest('dialog').close()},
  saveCfg(){localStorage.setItem(CK,JSON.stringify({mode:$('#mode').value,proxy:$('#proxy').value.trim(),provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim()}));$('#dlg').close();toast('Saved')},
@@ -496,10 +532,18 @@ const acts={
  cvDup(){const id='cv'+Date.now();DB.list[id]={name:DB.list[DB.cur].name+' copy',data:JSON.parse(JSON.stringify(S))};DB.cur=id;S=norm(DB.list[id].data);fill();save();$('#cvdlg').close()},
  cvRen(){const n=prompt('CV का नाम',DB.list[DB.cur].name);if(n){DB.list[DB.cur].name=n;fill();save()}$('#cvdlg').close()},
  cvDel(){if(Object.keys(DB.list).length<2)return toast('आख़िरी CV delete नहीं हो सकता');if(!confirm('यह CV delete करें?'))return;delete DB.list[DB.cur];DB.cur=Object.keys(DB.list)[0];S=norm(DB.list[DB.cur].data);fill();save();$('#cvdlg').close()},
+ exPng(b){$('#cvdlg').close();run(b,async()=>{toast('Image बन रही है…');await loadJs('lib/html2canvas.min.js');const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:794px';const c=$('#sheet').cloneNode(true);c.style.boxShadow='none';host.appendChild(c);document.body.appendChild(host);const cv=await html2canvas(c,{scale:2,backgroundColor:'#fff',width:794,windowWidth:794});host.remove();await saveBlob(fname()+'.png',await new Promise(r=>cv.toBlob(r,'image/png')))})},
+ exHtml(b){$('#cvdlg').close();run(b,async()=>{const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@font-face\{[^}]*\}/g,'');let ff='';const fam=(S.font.match(/Inter|Poppins|Montserrat|Lora|Merriweather|Playfair Display/)||[])[0];
+  if(fam){try{const slug=fam.toLowerCase().replace(' ','-');for(const w of [400,700]){const bl=await (await fetch(`lib/fonts/${slug}-latin-${w}-normal.woff2`)).blob();const du=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(bl)});ff+=`@font-face{font-family:'${fam}';src:url(${du}) format('woff2');font-weight:${w}}`}}catch{}}
+  const h=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.name)} – Resume</title><style>${ff}${css}\nbody{background:#eef0f5;margin:0;padding:16px 0}.sheet{margin:0 auto}@media print{body{padding:0;background:#fff}}</style></head><body>${$('#sheet').outerHTML}<script>function f(){var k=Math.min(1,(innerWidth-16)/794);document.querySelector('.sheet').style.zoom=k}onresize=f;f()<\/script></body></html>`;
+  await saveBlob(fname()+'_resume.html',new Blob([h],{type:'text/html'}))})},
  exTxt(){saveBlob(fname()+'.txt',new Blob([txtCV()],{type:'text/plain'}))},
  exDoc(){saveBlob(fname()+'.doc',new Blob([docHTML()],{type:'application/msword'}))},
  exJson(){saveBlob(fname()+'_backup.json',new Blob([JSON.stringify(S)],{type:'application/json'}))},
  ats(){ats()},
+ aiTranslate:b=>run(b,async()=>{const lang=prompt('किस भाषा में translate करें? (Hindi, Arabic, German, French…)','Hindi');if(!lang)return;toast('Translate हो रहा है…');
+  const j=jparse(await ai(`Translate every text value of this resume JSON into ${lang}. Keep names of people, companies, tools, emails, phones, URLs, dates and numbers unchanged. Keep the exact same JSON keys and structure. Return ONLY JSON.\n\n${JSON.stringify({title:S.title,summary:S.summary,skills:S.skills,languages:S.languages,certs:S.certs,achievements:S.achievements,volunteer:S.volunteer,hobbies:S.hobbies,location:S.location,customTitle:S.customTitle,customText:S.customText,exp:S.exp,edu:S.edu,projects:S.projects,labels:Object.fromEntries(ALL.map(k=>[k,label(k)]))})}`));
+  ['exp','edu','projects'].forEach(k=>{if(!Array.isArray(j[k]))delete j[k]});const id='cv'+Date.now();DB.list[id]={name:DB.list[DB.cur].name+' ('+lang+')',data:{...JSON.parse(JSON.stringify(S)),...j}};DB.cur=id;S=norm(DB.list[id].data);H.u=[];H.r=[];H.last=null;fill();save();toast('Translated copy बनी ✔')}),
  aiSummary:b=>run(b,aiSummary),aiImport:b=>run(b,aiImport),aiTailor:b=>run(b,aiTailor),aiAsk:b=>run(b,aiAsk),aiBul:b=>run(b,()=>aiBul(+b.dataset.i)),aiTool:b=>run(b,()=>aiTool(b.dataset.w)),clAI:b=>run(b,clAI),
  clLocal(){S.cl.text=clLocal();fill();save()},
  cardStudio(){$('[data-tab=t8]').click();loadT('card')},
@@ -531,7 +575,7 @@ function ats(){
  add(8,sw>=30&&sw<=90,'m','Summary 30–90 words की रखें (अभी '+sw+')');
  add(10,S.exp.some(e=>e.role&&e.company),'h','कम से कम एक experience (role + company) जोड़ें');
  add(5,S.exp.length&&S.exp.every(e=>{const n=lines(e.bullets).length;return n>=2&&n<=7}),'m','हर job में 2–6 bullets रखें');
- add(8,csv(S.skills).length>=8,'m','कम से कम 8 relevant skills जोड़ें (अभी '+csv(S.skills).length+')');
+ add(8,sk().length>=8,'m','कम से कम 8 relevant skills जोड़ें (अभी '+sk().length+')');
  add(5,S.edu.length,'m','Education जोड़ें');
  add(9,verbR>=.6,'m','Bullets की शुरुआत action verb से करें (Led, Built, Reduced…) — अभी '+Math.round(verbR*100)+'%');
  add(9,numR>=.4,'m','ज़्यादा bullets में numbers/impact जोड़ें (%, ₹, users, time) — अभी '+Math.round(numR*100)+'%');
@@ -539,7 +583,7 @@ function ats(){
  add(5,!weak.length,'m','कमज़ोर/घिसे-पिटे phrases हटाएँ: '+weak.join(', '));
  add(3,!/\b(I|my|me)\b/.test(txt),'l','CV में "I / my / me" न लिखें');
  add(5,pages<=2.05,'m',`CV ≈ ${pages.toFixed(1)} pages है — 1–2 pages रखें (Design → Fit to 1 page)`);
- add(5,!['modern','mono'].includes(S.tpl),'l','2-column template पुराने ATS में गड़बड़ कर सकता है — online apply के लिए single-column चुनें');
+ add(5,!['modern','mono','info'].includes(S.tpl),'l','2-column template पुराने ATS में गड़बड़ कर सकता है — online apply के लिए single-column चुनें');
  let kw='';const jd=$('#jd').value.trim();
  if(jd){const f={};words(jd).filter(w=>w.length>2&&!STOP.has(w)).forEach(w=>f[w]=(f[w]||0)+1);
   const top=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]),have=new Set(words(allText())),hit=top.filter(w=>have.has(w)),miss=top.filter(w=>!have.has(w));
@@ -588,7 +632,7 @@ const TOOLS={linkedin:'Write a LinkedIn headline (max 220 chars) and an About se
 async function aiTool(w){const t=await ai(`${TOOLS[w]} Do not invent facts about the candidate. Target: ${$('#tgt').value||S.title||'(not given)'}\nJob description (if any): ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}`);
  $('#aiOut').innerHTML=`<div class="out">${esc(t)}</div><div class="rowb"><button onclick="navigator.clipboard.writeText(this.parentNode.previousSibling.textContent);toast('Copied')">Copy</button></div>`}
 async function aiAsk(){const q=$('#ask').value.trim();if(!q)return;$('#askOut').innerHTML='<div class="out">…</div>';const t=await ai(`You are a concise, practical career coach for Indian job seekers. Reply in the user's language.\nCandidate: ${ctx()}\n\nQuestion: ${q}`);$('#askOut').innerHTML=`<div class="out">${esc(t)}</div>`}
-function clLocal(){const c=S.cl,y=yrs(),sk=csv(S.skills).slice(0,3).join(', '),e=S.exp[0];
+function clLocal(){const c=S.cl,y=yrs(),sk=sk().slice(0,3).join(', '),e=S.exp[0];
  return `Dear ${c.manager||'Hiring Manager'},\n\nI am writing to express my interest in the ${c.role||S.title||'open'} position at ${c.company||'your company'}. ${y?`With ${y}+ years of experience`:'With my background'}${sk?` in ${sk}`:''}, I am confident that I can contribute effectively to your team.\n\n${e&&e.role?`In my role as ${e.role}${e.company?' at '+e.company:''}, `:''}I have focused on delivering measurable results, collaborating across teams and continuously improving my skills.${c.notes?'\n\n'+c.notes:''}\n\nI would welcome the opportunity to discuss how my experience aligns with your needs. Thank you for your time and consideration.\n\nSincerely,\n${S.name}\n${[S.phone,S.email].filter(Boolean).join(' | ')}`}
 async function clAI(){const c=S.cl;S.cl.text=(await ai(`Write a concise, genuine cover letter (170-220 words) for ${c.role||S.title} at ${c.company||'the company'}${c.manager?', addressed to '+c.manager:''}. ${RULES} Extra points to include: ${c.notes||'none'}. Job description: ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}\nReturn only the letter body from the greeting to the sign-off with the candidate name.`)).trim();fill();save()}
 
@@ -623,7 +667,7 @@ function setSize(w,h){G.w=cv.width=w;G.h=cv.height=h;$('#gsize').value=`${w}x${h
 const STPL={
  hire:{w:1080,h:1080,c1:'#4f46e5',c2:'#7c3aed',n:"We're Hiring",b:()=>[gR(80,90,150,14,'#fff'),gT("WE'RE\nHIRING",80,160,190),gT((S.title||'JOB ROLE').toUpperCase(),80,620,64,'#fde68a'),gT('Apply: '+(S.email||'email@company.com'),80,880,44,'#fff',false),gT(S.name||'Company Name',80,960,40,'#e0e7ff',false)]},
  open:{w:1080,h:1080,c1:'#0f766e',c2:'#14b8a6',n:'#OpenToWork',b:()=>[gR(60,60,960,960,'#ffffff',40,.12),gT('#OPENTOWORK',100,140,92),gT(S.name||'Your Name',100,340,110),gT(S.title||'Your title',100,490,58,'#ccfbf1',false),gT([S.email,S.phone].filter(Boolean).join('\n'),100,860,40,'#fff',false)]},
- banner:{w:1584,h:396,c1:'#111827',c2:'#4f46e5',n:'LinkedIn banner',b:()=>[gT(S.name||'Your Name',80,90,92),gT(S.title||'Your title',84,210,44,'#c7d2fe',false),gT(csv(S.skills).slice(0,4).join('  •  '),84,290,32,'#fff',false)]},
+ banner:{w:1584,h:396,c1:'#111827',c2:'#4f46e5',n:'LinkedIn banner',b:()=>[gT(S.name||'Your Name',80,90,92),gT(S.title||'Your title',84,210,44,'#c7d2fe',false),gT(sk().slice(0,4).join('  •  '),84,290,32,'#fff',false)]},
  quote:{w:1080,h:1080,c1:'#fef3c7',c2:'#fcd34d',n:'Quote',b:()=>[gT('“Success is the sum of\nsmall efforts, repeated\nday in and day out.”',540,330,72,'#78350f',true,'center'),gT('— '+(S.name||'Your Name'),540,860,44,'#92400e',false,'center')]},
  card:{w:1050,h:600,c1:'#ffffff',c2:null,n:'Visiting card',b:()=>[gR(0,0,40,600,S.accent),gT(S.name||'Your Name',90,90,64,'#111827'),gT(S.title||'Your title',90,170,34,'#555',false),gT([S.phone,S.email,csv(S.links)[0],S.location].filter(Boolean).join('\n'),90,330,32,'#222',false)]},
  poster:{w:1240,h:1754,c1:'#7c2d12',c2:'#f97316',n:'Poster',b:()=>[gT('YOUR\nHEADLINE',100,220,190),gR(100,640,220,16,'#fff'),gT('Add details here\nDate • Time • Venue',100,740,60,'#fff7ed',false),gT(S.name||'',100,1560,44,'#ffedd5',false)]},
@@ -652,7 +696,7 @@ cv.addEventListener('pointerup',()=>drag=null);
 /* ---------- Industry Library ---------- */
 let LI=0;
 const lc=t=>String(t).toLowerCase();
-const inSk=v=>csv(S.skills).some(x=>lc(x)===lc(v));
+const inSk=v=>sk().some(x=>lc(x)===lc(v));
 const inLn=(f,v)=>lines(S[f]).some(x=>lc(x)===lc(v));
 const curInd=()=>LIB[LI];
 function addSkill(v){if(!inSk(v))S.skills=csv(S.skills).concat(v).join(', ')}
@@ -682,10 +726,10 @@ function renderLib(){
  <h2>Responsibilities / Achievement bullets</h2>${rows(d.bul,'bul')}
  <h2>ATS Keywords</h2><div class="note">जो आपके काम में सच हैं उन्हें tap करके Skills में जोड़ें।</div>${chips(d.kw,'kw',inSk)}`;
 }
-function fillSum(t){const y=yrs();return t.replace('{title}',$('#libRole').value||S.title||'Professional').replace('{yrs}',y?y+'+ years of':'strong').replace('{skills}',(csv(S.skills).slice(0,4).length?csv(S.skills).slice(0,4):curInd().skills.slice(0,4)).join(', '))}
+function fillSum(t){const y=yrs();return t.replace('{title}',$('#libRole').value||S.title||'Professional').replace('{yrs}',y?y+'+ years of':'strong').replace('{skills}',(sk().slice(0,4).length?sk().slice(0,4):curInd().skills.slice(0,4)).join(', '))}
 document.addEventListener('click',e=>{
  const c=e.target.closest('[data-lib]');if(!c)return;const d=curInd(),k=c.dataset.lib,i=+c.dataset.v;
- if(k==='skill'||k==='skill2'||k==='kw'){const v=(k==='skill'?d.skills:k==='skill2'?d.tools:d.kw)[i];if(inSk(v))S.skills=csv(S.skills).filter(x=>lc(x)!==lc(v)).join(', ');else addSkill(v);save();render();renderLib();$('[data-k=skills]').value=S.skills}
+ if(k==='skill'||k==='skill2'||k==='kw'){const v=(k==='skill'?d.skills:k==='skill2'?d.tools:d.kw)[i];if(inSk(v))S.skills=csv(S.skills).filter(x=>lc(skP(x).n)!==lc(v)).join(', ');else addSkill(v);save();render();renderLib();$('[data-k=skills]').value=S.skills}
  else if(k==='cert'){const v=d.certs[i];S.certs=inLn('certs',v)?lines(S.certs).filter(x=>lc(x)!==lc(v)).join('\n'):lines(S.certs).concat(v).join('\n');$('[data-k=certs]').value=S.certs;save();render();renderLib()}
  else if(k==='sum'){S.summary=fillSum(d.sum[i]);$('[data-k=summary]').value=S.summary;save();render();toast('Summary लगी — edit करें')}
  else if(k==='bul')addBullets([d.bul[i]]);
