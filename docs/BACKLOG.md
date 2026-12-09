@@ -1,0 +1,26 @@
+# ProCV backlog (product-owner owns; top = next). One item = one PR ≤ 400 lines. 🔒 = needs human approval.
+Each item: problem → acceptance criteria (observable, mapped to a test in tests/app.spec.js).
+
+## P0 — launch blockers
+1. 🔒 **Deploy AI proxy** (`server/`) and set `PROXY` — AC: AI buttons work with no user key; daily limit message shown at limit. *Owner must create Cloudflare + Gemini accounts.*
+2. 🔒 **First Play Store release** — AC: privacy email filled, Pages on, `Release AAB` workflow green, internal testing track live (`docs/PLAY_STORE.md`).
+3. **Android back button** — AC: Back closes open dialog / returns from Preview / previous tab before exiting. (Needs @capacitor/app → 🔒 dependency.)
+
+## P1 — make users choose ProCV
+4. **Job follow-up reminders** (🔒 dep: local-notifications) — AC: "Applied" job older than 7 days shows a phone notification once.
+5. **More templates (4 → 16+)** — AC: each new template passes the all-templates test and fits 1 page with sample data.
+6. **Hindi-label biodata preset + 2 more biodata designs** — AC: one tap switches labels to Hindi; test renders rows.
+7. **Studio undo + save/load designs** — AC: undo restores last layer change; designs persist after reload.
+8. **Library depth: 10 roles per industry + govt exam formats (SSC/Railway/State PSC)** — AC: library test counts.
+9. **Recruiter share link** (🔒 hosting decision) — AC: one link opens the web resume; no CV data stored without consent.
+
+## P2 — polish
+10. Cover letter templates (3 tones) offline — AC: three distinct outputs without AI.
+11. LinkedIn profile PDF import mapping — AC: sample LinkedIn PDF fills exp/edu.
+12. Performance budget: first render < 1.5 s on low-end Android (measure, then fix).
+13. 🔒 Play Billing + Pro plan (pricing decision by owner).
+
+## How items get here
+- `feedback` GitHub issues from the in-app "💬 Feedback" button (data-analyst groups them weekly).
+- Play Store reviews (owner pastes export into an issue).
+- Competitor scan in `docs/MARKET.md` (weekly research cycle).
