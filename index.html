@@ -79,7 +79,7 @@ body[data-view=cv] #lbox{display:none}body[data-view=letter] #scalerBox{display:
 .wm{position:absolute;bottom:10px;right:16px;font-size:10px;color:#aaa}
 .lt h1{font-size:1.9em}.lt .body{white-space:pre-wrap;margin-top:1.6em;font-size:1.05em;line-height:1.6}
 .card{width:90mm;height:54mm;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.2);position:relative;overflow:hidden;font-size:8.5pt;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.card b{display:block}.card div{margin-top:.7mm}
+.card b{display:block}.card .qr{position:absolute;right:4mm;bottom:4mm;width:15mm;height:15mm;background:#fff;border-radius:1mm}.card div{margin-top:.7mm}
 .c1{padding:6mm}.c1 b{font-size:14pt}.c1 .ln{height:1mm;width:14mm;background:var(--ac);margin:2mm 0 4mm}
 .c2{background:var(--ac);color:#fff;padding:6mm}.c2 b{font-size:14pt}
 .c3{display:grid;grid-template-columns:28mm 1fr}.c3 .l{background:var(--ac);color:#fff;padding:6mm 4mm;display:flex;align-items:flex-end;font-size:20pt;font-weight:700}.c3 .rr{padding:6mm 4mm}.c3 b{font-size:12pt}
@@ -203,6 +203,7 @@ body.st #pvbtn{display:none!important}
 
  <div class="pane" id="t7">
   <label>Style</label><select id="cstyle" aria-label="Style"><option value="c1">Minimal</option><option value="c2">Bold colour</option><option value="c3">Split</option><option value="c4">Dark</option><option value="c5">Centered</option><option value="c6">Corner</option></select>
+  <label class="ck"><input type="checkbox" id="cqr" checked> QR code (scan करके contact save)</label>
   <div style="margin:14px 0" id="cardPrev"></div>
   <div class="rowb"><button class="pri" data-act="printCard">Print (10 cards on A4)</button><button data-act="cardStudio">PNG / Studio में edit</button></div>
  </div>
@@ -219,7 +220,7 @@ body.st #pvbtn{display:none!important}
     <label>Text</label><textarea id="gtext" rows="2" aria-label="Text"></textarea>
     <div class="g2"><div><label>Size / width</label><input type="range" id="gw" min="10" max="1600" aria-label="Size / width"></div><div><label>Height (shape)</label><input type="range" id="gh" min="4" max="1800" aria-label="Height (shape)"></div>
     <div><label>Colour</label><input type="color" id="gcol" aria-label="Colour"></div><div><label>Align</label><select id="galign" aria-label="Align"><option>left</option><option>center</option><option>right</option></select></div></div>
-    <label class="ck"><input type="checkbox" id="gbold"> Bold</label>
+    <div class="g2"><div><label>Font</label><select id="gfont" aria-label="Font"><option>Arial</option><option>Georgia</option><option>Impact</option><option>Verdana</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Courier New</option></select></div><div><label class="ck" style="margin-top:28px"><input type="checkbox" id="gbold"> Bold</label></div></div>
    </div>
    <div class="note">Layer पर टैप करके खींचें। Template बदलने पर आपका नाम/title अपने आप भर जाता है।</div>
   </div>
@@ -242,14 +243,18 @@ body.st #pvbtn{display:none!important}
  <button class="pri" data-act="saveCfg">Save</button><button data-act="closeDlg">Close</button></dialog>
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
- <hr><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
- <button data-act="privacy">🔒 Privacy policy & Terms</button><button class="dng" data-act="resetAll">⚠ Reset all data (सब मिटाएँ)</button>
+ <hr><button data-act="pdfAts">📄 ATS PDF (text, single-column)</button><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
+ <button data-act="lang">🌐 Language: हिंदी + English ⇄ English only</button><button data-act="privacy">🔒 Privacy policy & Terms</button><button class="dng" data-act="resetAll">⚠ Reset all data (सब मिटाएँ)</button>
  <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json" aria-label="Restore backup (JSON)"><button data-act="closeDlg">Close</button></dialog>
 <dialog id="paydlg"><h2 style="margin-top:0">⭐ ProCV Pro</h2><p>सभी templates, बिना watermark, unlimited AI।</p><button class="pri" data-act="unlock">Unlock (demo)</button><button data-act="closeDlg">Later</button></dialog>
 <button id="pvbtn" data-act="pv" aria-label="Toggle preview">👁 Preview</button>
+<dialog id="pdfdlg"><h2 style="margin-top:0">PDF कैसा चाहिए?</h2>
+ <button class="pri" data-act="pdfAts">📄 ATS PDF — text चुन/पढ़ सकते हैं (job portals के लिए best)</button>
+ <button data-act="pdfDesign">🎨 Design PDF — बिल्कुल preview जैसा (image)</button><button data-act="closeDlg">Cancel</button></dialog>
 <div id="toast"></div>
 
 <script src="library.js"></script>
+<script src="lib/qrcode.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -357,8 +362,10 @@ function cardHTML(st){
   c5:`<div class="card c5">${img}<b>${n}</b><div>${t}</div><div class="ln"></div>${c}</div>`,
   c6:`<div class="card c6"><b>${n}</b><div>${t}</div><div class="ct">${c}</div></div>`}[st];
 }
-function renderCard(){const h=cardHTML($('#cstyle').value);$('#cardPrev').innerHTML=h;$('#cardPrint').innerHTML=Array(10).fill(h).join('')}
-$('#cstyle').onchange=renderCard;
+function vcard(){const e=x=>String(x||'').replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,' ');return ['BEGIN:VCARD','VERSION:3.0','N:;'+e(S.name)+';;;','FN:'+e(S.name),S.title&&'TITLE:'+e(S.title),S.phone&&'TEL;TYPE=CELL:'+e(S.phone),S.email&&'EMAIL:'+e(S.email),csv(S.links)[0]&&'URL:'+e(csv(S.links)[0]),S.location&&'ADR:;;'+e(S.location)+';;;;','END:VCARD'].filter(Boolean).join('\n')}
+function qrImg(){try{if(!window.qrcode||!(S.name||S.phone||S.email))return '';if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8'])qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(vcard());q.make();return `<img class="qr" alt="QR" src="${q.createDataURL(4,2)}">`}catch{return ''}}
+function renderCard(){let h=cardHTML($('#cstyle').value);if($('#cqr').checked)h=h.replace(/<\/div>$/,qrImg()+'</div>');$('#cardPrev').innerHTML=h;$('#cardPrint').innerHTML=Array(10).fill(h).join('')}
+$('#cstyle').onchange=renderCard;$('#cqr').onchange=renderCard;
 
 /* ---------- forms ---------- */
 const inp=(l,i,f,ph,v)=>`<input data-l="${l}" data-i="${i}" data-f="${f}" placeholder="${ph}" value="${esc(v)}">`;
@@ -414,6 +421,37 @@ async function makePdf(el){
  for(let y=0,p=0;y<cv.height-2;y+=pageH,p++){const h=Math.min(pageH,cv.height-y),sl=document.createElement('canvas');sl.width=cv.width;sl.height=h;const x=sl.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sl.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);if(p)pdf.addPage();pdf.addImage(sl.toDataURL('image/jpeg',.95),'JPEG',0,0,pw,h*k)}
  return pdf;
 }
+const hexRgb=h=>{const m=String(h).replace('#','').match(/.{2}/g)||['44','44','44'];return m.map(x=>parseInt(x,16))};
+const latinOnly=()=>!/[^\u0000-ɏ–—‘’“”•₹…·]/.test(JSON.stringify([S.name,S.title,S.summary,S.skills,S.exp,S.edu,S.projects,S.certs,S.achievements,S.volunteer,S.languages,S.hobbies,S.refs,S.customTitle,S.customText,S.address,S.place,S.labels]));
+async function textPdf(){
+ await loadJs('lib/jspdf.umd.min.js');
+ const doc=new jspdf.jsPDF({unit:'pt',format:'a4'}),W=595.28,H=841.89,M=46,CW=W-2*M,ac=hexRgb(S.accent);let y=M;
+ const cl=t=>String(t??'').replace(/₹\s?/g,'Rs. ').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/…/g,'...').replace(/·/g,'|');
+ const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
+ const font=(sz,st='normal',col=[33,33,33])=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...col)};
+ const para=(t,sz=10,st='normal',col=[33,33,33],ind=0)=>{if(!t)return;font(sz,st,col);doc.splitTextToSize(cl(t),CW-ind).forEach(l=>{need(sz*1.4);doc.text(l,M+ind,y+sz);y+=sz*1.4})};
+ const bul=t=>{font(10);doc.splitTextToSize(cl(t),CW-14).forEach((l,i)=>{need(14);if(!i)doc.text('-',M+4,y+10);doc.text(l,M+14,y+10);y+=14})};
+ const row=(l,r)=>{font(10.5,'bold',[20,20,20]);const ls=doc.splitTextToSize(cl(l),CW-(r?120:0));need(15*ls.length);if(r){font(9.5,'normal',[90,90,90]);doc.text(cl(r),W-M,y+10.5,{align:'right'});font(10.5,'bold',[20,20,20])}ls.forEach(x=>{doc.text(x,M,y+10.5);y+=15})};
+ const head=t=>{need(34);y+=8;font(10.5,'bold',ac);doc.text(cl(t).toUpperCase(),M,y+10.5);y+=14;doc.setDrawColor(...ac);doc.setLineWidth(.6);doc.line(M,y,W-M,y);y+=6};
+ para(S.name||'Your Name',22,'bold',[17,17,17]);para(S.title,12,'normal',[85,85,85]);
+ para([S.email,S.phone,S.location,...csv(S.links)].filter(Boolean).join('  |  '),9.5,'normal',[85,85,85]);
+ y+=3;doc.setDrawColor(...ac);doc.setLineWidth(1.6);doc.line(M,y,W-M,y);y+=6;
+ S.order.filter(k=>!S.hidden[k]&&body(k,false)).forEach(k=>{head(label(k));
+  if(k==='summary')para(S.summary);
+  else if(k==='skills')para(csv(S.skills).join('  |  '));
+  else if(k==='exp')S.exp.filter(e=>e.role||e.company).forEach(e=>{row(e.role||e.company,[e.start,e.end].filter(Boolean).join(' - '));para([e.company,e.loc].filter(Boolean).join(', '),9.5,'italic',[70,70,70]);lines(e.bullets).forEach(bul);y+=4});
+  else if(k==='edu')S.edu.filter(e=>e.degree||e.school).forEach(e=>{row(e.degree||e.school,e.year);para([e.school,e.score].filter(Boolean).join(' | '),9.5,'normal',[70,70,70]);y+=3});
+  else if(k==='projects')S.projects.filter(x=>x.name).forEach(x=>{row(x.name,x.link);lines(x.desc).forEach(bul);y+=3});
+  else if(['certs','achievements','volunteer'].includes(k))lines(S[k]).forEach(bul);
+  else if(k==='custom')lines(S.customText).forEach(bul);
+  else if(k==='languages'||k==='hobbies')para(csv(S[k]).join(', '));
+  else if(k==='personal')[['Date of Birth',S.dob],['Gender',S.gender],['Marital Status',S.marital],['Nationality',S.nationality],["Father's Name",S.father],['Address',S.address]].filter(r=>r[1]).forEach(r=>para(r[0]+': '+r[1]));
+  else if(k==='refs')lines(S.refs).forEach(x=>para(x));
+  else if(k==='declaration'){para(DECL);y+=6;row('Place: '+(S.place||S.location||''),S.name);para('Date: '+new Date().toLocaleDateString('en-GB'),10)}
+ });
+ return doc;
+}
+async function atsPdf(){if(!latinOnly())return toast('CV में हिंदी/दूसरी लिपि है — text PDF सिर्फ़ English अक्षरों में बनता है। Design PDF इस्तेमाल करें।');toast('ATS PDF बन रहा है…');const d=await textPdf();await saveBlob(fname()+'_ATS.pdf',d.output('blob'))}
 async function pdfOut(el,name){if(!native()){document.body.classList.remove('pc');return print()}toast('PDF बन रहा है…');const p=await makePdf(el);await saveBlob(name,p.output('blob'))}
 const dec=x=>{const t=document.createElement('textarea');t.innerHTML=x;return t.value};
 function txtCV(){const out=[S.name,[S.title,S.email,S.phone,S.location,...csv(S.links)].filter(Boolean).join(' | '),''];
@@ -430,7 +468,9 @@ const SAMPLE={name:'Rahul Sharma',title:'Senior Software Engineer',email:'rahul.
  edu:[{degree:'B.Tech, Computer Science',school:'VTU',year:'2018',score:'8.4 CGPA'}],projects:[{name:'ResumeBot',link:'github.com/rahulsharma/resumebot',desc:'Built an NLP tool that scores resumes against job descriptions'}]};
 const acts={
  sample(){S=norm({...S,...SAMPLE});fill();save()},
- print(b){const n=Math.ceil(sheetH()/1123);if(n>2)toast(`CV ${n} pages का है – 1–2 pages बेहतर`);run(b,()=>pdfOut($('#sheet'),fname()+'.pdf'))},
+ print(b){const n=Math.ceil(sheetH()/1123);if(n>2)toast(`CV ${n} pages का है – 1–2 pages बेहतर`);if(native())return $('#pdfdlg').showModal();run(b,()=>pdfOut($('#sheet'),fname()+'.pdf'))},
+ pdfDesign(b){$('#pdfdlg').close();run(b,()=>pdfOut($('#sheet'),fname()+'.pdf'))},
+ pdfAts(b){const d=$('#pdfdlg');if(d.open)d.close();run(b,atsPdf)},
  printLetter(b){document.body.dataset.view='letter';run(b,()=>pdfOut($('#letter'),fname()+'_CoverLetter.pdf'))},
  printCard(){renderCard();document.body.classList.add('pc');print();setTimeout(()=>document.body.classList.remove('pc'),500)},
  rmphoto(){S.photo='';S.showPhoto=false;fill();save()},
@@ -446,6 +486,7 @@ const acts={
  saveCfg(){localStorage.setItem(CK,JSON.stringify({mode:$('#mode').value,proxy:$('#proxy').value.trim(),provider:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim()}));$('#dlg').close();toast('Saved')},
  unlock(){localStorage.setItem('procv.pro','1');$('#paydlg').close();render();toast('Pro unlocked (demo)')},
  pv(b){const on=document.body.classList.toggle('mp');b.textContent=on?'✏ Edit':'👁 Preview';scrollTo(0,0);$('#preview').scrollTop=0;fit()},
+ lang(){localStorage.setItem('procv.lang',localStorage.getItem('procv.lang')==='en'?'hi':'en');location.reload()},
  privacy(){location.href='privacy.html'},
  resetAll(){if(!confirm('सारा डेटा (सभी CV, API key, settings) हमेशा के लिए मिट जाएगा। जारी रखें?'))return;Object.keys(localStorage).filter(k=>k.startsWith('procv')).forEach(k=>localStorage.removeItem(k));location.reload()},
  goLib(){$('[data-tab=t9]').click()},hideWelcome(){localStorage.setItem('procv.seen','1');welcome()},
@@ -553,7 +594,7 @@ async function clAI(){const c=S.cl;S.cl.text=(await ai(`Write a concise, genuine
 
 /* ---------- CV file import ---------- */
 async function pdfText(file){
- if(!window.pdfjsLib){await loadJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+ if(!window.pdfjsLib){let base='lib/';try{await loadJs(base+'pdf.min.js')}catch{base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadJs(base+'pdf.min.js')}pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}
  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';
  for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();t+=c.items.map(i=>i.str).join(' ')+'\n'}return t}
 $('#cvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('#cvpaste').value=/pdf$/i.test(f.name)?await pdfText(f):await f.text();toast('Text निकल गया — अब Import दबाएँ')}catch(x){toast(x.message)}};
@@ -595,12 +636,12 @@ $('#gsize').onchange=e=>{const[w,h]=e.target.value.split('x').map(Number);setSiz
 $('#gimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const w=Math.min(G.w*.5,im.width);G.layers.push({t:'img',el:im,x:G.w*.25,y:G.h*.25,w,h:w*im.height/im.width,ratio:im.height/im.width});G.sel=G.layers.length-1;syncProps();draw()};im.src=URL.createObjectURL(f)};
 function syncProps(){const L=G.layers[G.sel],p=$('#gprops');p.style.display=L?'block':'none';if(!L)return;
  const t=L.t==='text';$('#gtext').parentNode;$('#gtext').style.display=t?'block':'none';$('#gtext').value=t?L.text:'';
- $('#gw').value=t?L.size:L.w;$('#gh').disabled=t||L.t==='img';$('#gh').value=L.h||0;$('#gcol').value=L.color||'#ffffff';$('#gcol').disabled=L.t==='img';$('#galign').value=L.align||'left';$('#gbold').checked=!!L.bold}
+ $('#gw').value=t?L.size:L.w;$('#gh').disabled=t||L.t==='img';$('#gh').value=L.h||0;$('#gcol').value=L.color||'#ffffff';$('#gcol').disabled=L.t==='img';$('#galign').value=L.align||'left';$('#gbold').checked=!!L.bold;$('#gfont').value=L.font||'Arial';$('#gfont').disabled=L.t!=='text'}
 const L0=()=>G.layers[G.sel];
 $('#gtext').oninput=e=>{L0().text=e.target.value;draw()};
 $('#gw').oninput=e=>{const L=L0(),v=+e.target.value;if(L.t==='text')L.size=v;else{L.w=v;if(L.t==='img')L.h=v*L.ratio}draw()};
 $('#gh').oninput=e=>{L0().h=+e.target.value;draw()};
-$('#gcol').oninput=e=>{L0().color=e.target.value;draw()};$('#galign').onchange=e=>{L0().align=e.target.value;draw()};$('#gbold').onchange=e=>{L0().bold=e.target.checked;draw()};
+$('#gcol').oninput=e=>{L0().color=e.target.value;draw()};$('#galign').onchange=e=>{L0().align=e.target.value;draw()};$('#gbold').onchange=e=>{L0().bold=e.target.checked;draw()};$('#gfont').onchange=e=>{L0().font=e.target.value;draw()};
 const gpt=e=>{const r=cv.getBoundingClientRect(),s=Math.min(r.width/G.w,r.height/G.h),ox=(r.width-G.w*s)/2,oy=(r.height-G.h*s)/2;return{x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
 let drag=null;
 cv.addEventListener('pointerdown',e=>{const p=gpt(e);let hit=-1;for(let i=G.layers.length-1;i>=0;i--){const b=bbox(G.layers[i]);if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){hit=i;break}}
@@ -663,4 +704,5 @@ function welcome(){const w=$('#welcome');if(!w)return;w.style.display=(S.name||S
 /* ---------- boot ---------- */
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});
 fill();H.last=JSON.stringify(S);
-</script></body></html>
+</script>
+<script src="i18n.js"></script></body></html>
