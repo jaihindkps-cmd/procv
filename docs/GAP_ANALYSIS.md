@@ -1,15 +1,15 @@
 # ProCV gap analysis (living document — product-owner keeps it current)
-Status as of 2026-12-09 (v8). ✅ done · 🟡 partial · ❌ missing · 🔒 needs human
+Status as of 2026-12-10 (v9). ✅ done · 🟡 partial · ❌ missing · 🔒 needs human
 
 | Area | Status | Gap / note |
 |---|---|---|
-| CV builder, 12 templates, fonts, icons, skill bars, photo crop | ✅ | More templates welcome (Canva has far more) |
+| CV builder, 16 templates, fonts, icons, skill bars, photo crop | ✅ | More templates welcome (Canva has far more) |
 | ATS score, X-Ray parser, timeline gap check, ATS text PDF | ✅ | ATS text PDF is English-letters only, single column |
 | 25-industry library | ✅ | Add more roles per industry; state/govt exam formats |
 | Job tracker, tailored copies, match score | ✅ | No reminders/notifications (needs a plugin) |
 | Hindi/Hinglish → English CV, mock interview, translate | ✅ | AI needs a key or the server proxy |
-| Biodata maker | ✅ | Only 3 designs; no Hindi labels preset |
-| Cover letter, visiting cards + QR, Studio | ✅ | Studio has no undo / no saved designs |
+| Biodata maker | ✅ | 5 designs + Hindi/English labels |
+| Cover letter (3 offline tones), visiting cards + QR, Studio (undo, saved designs) | ✅ | Studio: no layer lock/groups yet |
 | AI server proxy (Cloudflare Worker) | 🔒 | Written + unit-tested, NOT deployed (owner account) |
 | Play Billing / Pro plan | 🔒❌ | Needs Play Console products, pricing decision |
 | Signed AAB release workflow | 🔒🟡 | Written, never run (needs keystore secrets) |

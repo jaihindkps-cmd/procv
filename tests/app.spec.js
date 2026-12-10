@@ -92,6 +92,7 @@ test('biodata renders only filled rows', async ({ page }) => {
 test('English-only mode leaves no Hindi in the interface', async ({ page }) => {
   await open(page, { lang: 'en' });
   for (const t of ['t1', 't9', 't2', 't3', 't4', 't10', 't5', 't6', 't7', 't8', 't11']) await page.click(`[data-tab=${t}]`);
+  await page.evaluate(() => { ats(); xray(); meter(); });
   const left = await page.evaluate(() => { const o = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
     while ((n = w.nextNode())) { if (n.parentElement.closest('#sheet,#letter,#bio,#cardPrev,#cardPrint,textarea,script,style,pre')) continue; if (/[ऀ-ॿ]/.test(n.nodeValue)) o.push(n.nodeValue.trim()); } return o; });
   expect(left).toEqual([]);
@@ -104,4 +105,87 @@ test('mobile: preview toggle and no horizontal overflow', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.click('#pvbtn');
   await expect(page.locator('#preview')).toBeVisible();
+});
+
+test('every offline action runs without errors', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => acts.sample());
+  const fails = await page.evaluate(async () => { const out = []; for (const a of ['clLocal','localSummary','fit1','exTxt','exDoc','exJson','applyType','undo','redo']) { try { await acts[a](document.querySelector(`[data-act=${a}]`) || document.body); } catch (e) { out.push(a + ': ' + e.message); } } return out; });
+  expect(fails).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('16 templates incl. right-sidebar Split render', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { acts.sample(); S.tpl = 'split'; render(); });
+  expect(await page.evaluate(() => TPLS.length)).toBeGreaterThanOrEqual(16);
+  expect(await page.evaluate(() => document.querySelector('#sheet').firstElementChild.tagName)).toBe('MAIN');
+});
+
+test('cover letter tones differ (offline)', async ({ page }) => {
+  await open(page);
+  const t = await page.evaluate(() => { acts.sample(); const r = {}; for (const v of ['formal', 'confident', 'fresher']) { $('#cltone').value = v; r[v] = clLocal(); } return r; });
+  expect(new Set(Object.values(t)).size).toBe(3);
+  expect(t.formal).toContain('Rahul Sharma');
+});
+
+test('bullet builder composes a STAR bullet', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => acts.sample());
+  await page.click('summary:has-text("Bullet builder")');
+  await page.fill('#bbV', 'reduced'); await page.fill('#bbW', 'API latency'); await page.fill('#bbH', 'Redis caching'); await page.fill('#bbR', 'by 40%');
+  await expect(page.locator('#bbP')).toHaveText('Reduced API latency using Redis caching, by 40%');
+  await page.click('[data-act=bbAdd]');
+  expect(await page.evaluate(() => S.exp[0].bullets)).toContain('Reduced API latency');
+});
+
+test('offline import parses contact, skills and experience', async ({ page }) => {
+  await open(page);
+  await page.fill('#cvpaste', 'Anita Verma\nanita@example.com | +91 98111 22233\nlinkedin.com/in/anita\nSummary\nAccountant with 5 years.\nSkills\nTally, GST, Excel\nExperience\nAccountant\nABC Ltd\nFiled GST returns\nEducation\nB.Com\nDU 2018');
+  await page.click('[data-act=offImport]');
+  const s = await page.evaluate(() => ({ n: S.name, e: S.email, sk: S.skills, r: S.exp[0] && S.exp[0].role, y: S.edu[0] && S.edu[0].year }));
+  expect(s).toEqual({ n: 'Anita Verma', e: 'anita@example.com', sk: 'Tally, GST, Excel', r: 'Accountant', y: '2018' });
+});
+
+test('writing checks flag passive voice and fillers', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { acts.sample(); S.exp[0].bullets = 'Project was handled by me and various things\nLed a team\nLed a migration\nLed hiring'; fill(); ats(); });
+  const out = page.locator('#atsOut');
+  await expect(out).toContainText('Passive');
+  await expect(out).toContainText('various');
+  await expect(out).toContainText('led');
+});
+
+test('biodata Hindi label toggle keeps values', async ({ page }) => {
+  await open(page);
+  await page.click('[data-tab=t11]');
+  await page.fill('[data-b=personal]', 'Date of Birth: 12 Aug 1998\nHeight: 5\'4"');
+  await page.click('[data-act=bioLang]');
+  await expect(page.locator('#bio')).toContainText('जन्म तिथि');
+  await expect(page.locator('#bio')).toContainText('12 Aug 1998');
+  await page.click('[data-act=bioLang]');
+  await expect(page.locator('#bio')).toContainText('Date of Birth');
+});
+
+test('studio undo and save/load design', async ({ page }) => {
+  await open(page);
+  await page.click('[data-tab=t8]');
+  const n0 = await page.evaluate(() => G.layers.length);
+  await page.click('[data-act=gText]');
+  expect(await page.evaluate(() => G.layers.length)).toBe(n0 + 1);
+  await page.click('[data-act=gUndo]');
+  expect(await page.evaluate(() => G.layers.length)).toBe(n0);
+  page.removeAllListeners('dialog'); page.on('dialog', d => d.accept('My post'));
+  await page.click('[data-act=gSave]');
+  await page.click('[data-act=gText]');
+  await page.selectOption('#gdesigns', '0');
+  expect(await page.evaluate(() => G.layers.length)).toBe(n0);
+});
+
+test('profile completeness meter updates', async ({ page }) => {
+  await open(page);
+  const a = await page.locator('#meter').innerText();
+  await page.evaluate(() => acts.sample());
+  const b = await page.locator('#meter').innerText();
+  expect(parseInt(b.match(/(\d+)%/)[1])).toBeGreaterThan(parseInt(a.match(/(\d+)%/)[1]));
 });

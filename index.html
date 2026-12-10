@@ -109,6 +109,13 @@ dialog{border:0;border-radius:12px;padding:16px;max-width:430px;width:92vw}dialo
 .bio.b-trad{--bc:#8b1e1e;border:10px double #c9a227;outline:2px solid #8b1e1e;outline-offset:-22px;background:#fffaf0}
 .bio.b-floral{--bc:#b0306b;background:radial-gradient(circle at 0 0,#fde2ef 0 120px,transparent 121px),radial-gradient(circle at 100% 100%,#fde2ef 0 140px,transparent 141px),#fff}
 .bio.b-modern{--bc:#1e3a8a;font-family:Inter,Arial,sans-serif}
+.t-clean .hd{border-bottom:1px solid #d1d5db;padding-bottom:.8em}.t-clean h1{font-weight:400}.t-clean h3{color:#111;border-bottom:1px solid #e5e7eb;letter-spacing:.06em}.t-clean .ic{color:#6b7280}
+.t-corporate .hd{margin:calc(-40px*var(--pad,1)) calc(-44px*var(--pad,1)) 1em;padding:1.8em calc(44px*var(--pad,1));background:#f3f4f6;border-left:10px solid var(--ac)}.t-corporate h3{color:#1f2937;border-bottom:2px solid #e5e7eb}
+.t-badge .hd{border-bottom:3px solid var(--ac);padding-bottom:.7em}.t-badge h3{display:inline-block;background:var(--ac);color:#fff;border:0;padding:.2em .9em;border-radius:99px;letter-spacing:.08em}
+.t-split{padding:0;display:grid;grid-template-columns:1fr 245px;background:linear-gradient(to left,#f3f4f6 0 245px,#fff 245px)}.t-split aside h3{color:var(--ac)}.t-split main{padding:2.6em 2.2em 2.6em 2.6em}
+.bio.b-royal{--bc:#14532d;background:#fdfbf3;border:12px solid #14532d;outline:3px solid #c9a227;outline-offset:-20px}
+.bio.b-minimal{--bc:#374151;font-family:Lora,Georgia,serif}.bio.b-minimal h3{border-bottom:1px solid #d1d5db;letter-spacing:.2em}
+.meter{border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px}
 .wm{position:absolute;bottom:10px;right:16px;font-size:10px;color:#aaa}
 .lt h1{font-size:1.9em}.lt .body{white-space:pre-wrap;margin-top:1.6em;font-size:1.05em;line-height:1.6}
 .card{width:90mm;height:54mm;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.2);position:relative;overflow:hidden;font-size:8.5pt;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -145,13 +152,14 @@ body.st #pvbtn{display:none!important}
  <div class="tabs"><button class="on" data-tab="t1">Details</button><button data-tab="t9">📚 Library</button><button data-tab="t2">Sections</button><button data-tab="t3">Design</button><button data-tab="t4">ATS</button><button data-tab="t10">🎯 Jobs</button><button data-tab="t5">AI Tools</button><button data-tab="t6">Cover Letter</button><button data-tab="t7">Card</button><button data-tab="t8">Studio</button><button data-tab="t11">💍 Biodata</button></div>
 
  <div class="pane on" id="t1">
+  <div id="meter" class="meter"></div>
   <div id="welcome" class="lcard" style="display:none;background:#eef2ff;border-color:#c7d2fe"><b>👋 ProCV में स्वागत है — 3 आसान कदम</b>
    <ol style="margin:6px 0 4px;padding-left:20px;font-size:13px"><li><b>📚 Library</b> में अपनी industry/role चुनें और skills, बुलेट जोड़ें</li><li>नीचे नाम, संपर्क और experience भरें (पुराना CV हो तो import करें)</li><li><b>ATS</b> में score देखें, कमियाँ सुधारें और <b>⬇ PDF</b> लें</li></ol>
    <div class="rowb"><button class="pri" data-act="goLib">Library खोलें</button><button data-act="sample">Sample देखें</button><button data-act="hideWelcome">छिपाएँ</button></div></div>
   <details open><summary>📥 पुराना CV import (PDF / TXT / paste)</summary>
    <input type="file" id="cvfile" aria-label="पुराना CV import (PDF / TXT)" accept=".pdf,.txt,.md" style="margin-top:6px">
    <textarea id="cvpaste" rows="3" placeholder="या CV का text यहाँ paste करें"></textarea>
-   <div class="rowb"><button class="pri" data-act="aiImport">✨ Import & Improve with AI</button><button data-act="sample">Sample भरें</button></div>
+   <div class="rowb"><button class="pri" data-act="aiImport">✨ Import & Improve with AI</button><button data-act="offImport">⚡ Offline import (बिना AI)</button><button data-act="sample">Sample भरें</button></div>
   </details>
   <details><summary>🗣 हिंदी / Hinglish में बताइए — AI English CV बना देगा</summary>
    <div class="note">कीबोर्ड का 🎤 mic दबाकर बोल भी सकते हैं। जैसे: "मैं 5 साल से ड्राइवर हूँ, 2 साल Ola में, LMV licence है, Hindi-English आती है…"</div>
@@ -172,6 +180,12 @@ body.st #pvbtn{display:none!important}
   <label>Summary</label><textarea data-k="summary" rows="4" aria-label="Summary"></textarea>
   <div class="rowb"><button data-act="aiSummary">✨ AI summary</button><button data-act="localSummary">⚡ Quick draft (offline)</button></div>
   <h2>Experience</h2><div id="expList"></div><button data-act="add" data-l="exp">+ Add experience</button>
+  <details><summary>🛠 Bullet builder (बिना AI — STAR तरीका)</summary>
+   <label>किस experience में?</label><select id="bbT" aria-label="Target experience"></select>
+   <div class="g2"><div><label>Action verb</label><input id="bbV" list="verbs" aria-label="Action verb" placeholder="Led / Built / Reduced"></div><div><label>क्या किया? (task)</label><input id="bbW" aria-label="Task" placeholder="checkout API redesign"></div>
+   <div><label>कैसे / किस tool से?</label><input id="bbH" aria-label="How" placeholder="Node.js and Redis"></div><div><label>नतीजा (संख्या के साथ)</label><input id="bbR" aria-label="Result" placeholder="cutting latency by 40%"></div></div>
+   <div class="out" id="bbP">…</div><div class="rowb"><button class="pri" data-act="bbAdd">Bullet जोड़ें</button></div>
+   <datalist id="verbs"></datalist></details>
   <h2>Education</h2><div id="eduList"></div><button data-act="add" data-l="edu">+ Add education</button>
   <h2>Projects</h2><div id="projects"></div><button data-act="add" data-l="projects">+ Add project</button>
   <h2>Skills</h2><textarea data-k="skills" rows="3" placeholder="Python, SQL, Project Management…"></textarea>
@@ -196,7 +210,8 @@ body.st #pvbtn{display:none!important}
  </div>
  <div class="pane" id="t11">
   <div class="note">शादी का biodata — 3 डिज़ाइन; फोटो CV वाली ही लगती है। "Label: value" लिखें, खाली value वाली लाइन नहीं छपेगी।</div>
-  <label>Design</label><select data-b="style" aria-label="Biodata design"><option value="trad">Traditional (maroon-gold)</option><option value="floral">Floral (pink)</option><option value="modern">Modern (blue)</option></select>
+  <label>Design</label><select data-b="style" aria-label="Biodata design"><option value="trad">Traditional (maroon-gold)</option><option value="floral">Floral (pink)</option><option value="modern">Modern (blue)</option><option value="royal">Royal (green-gold)</option><option value="minimal">Minimal (grey)</option></select>
+  <div class="rowb"><button data-act="bioLang">Labels: हिंदी ⇄ English</button></div>
   <label>ऊपर की पंक्ति (optional)</label><input data-b="heading" aria-label="Top line" placeholder="|| Shree Ganeshaya Namah ||">
   <label>Name</label><input data-b="name" aria-label="Biodata name">
   <label>Personal details</label><textarea data-b="personal" rows="11" aria-label="Personal details"></textarea>
@@ -258,7 +273,7 @@ body.st #pvbtn{display:none!important}
  <div class="pane" id="t6">
   <div class="g2"><div><label>Company</label><input data-c="company" aria-label="Company"></div><div><label>Role</label><input data-c="role" aria-label="Role"></div></div>
   <label>Hiring manager (optional)</label><input data-c="manager" aria-label="Hiring manager (optional)"><label>कुछ खास बात जोड़नी हो (optional)</label><textarea data-c="notes" rows="2" aria-label="कुछ खास बात जोड़नी हो (optional)"></textarea>
-  <div class="rowb"><button class="pri" data-act="clAI">✨ Generate with AI</button><button data-act="clLocal">⚡ Template (offline)</button><button data-act="printLetter">⬇ Letter PDF</button></div>
+  <div class="rowb"><button class="pri" data-act="clAI">✨ Generate with AI</button><select id="cltone" aria-label="Tone" style="width:auto"><option value="formal">Formal</option><option value="confident">Confident</option><option value="fresher">Fresher</option></select><button data-act="clLocal">⚡ Template (offline)</button><button data-act="printLetter">⬇ Letter PDF</button></div>
   <label>Letter text (edit कर सकते हैं)</label><textarea id="cltext" rows="14" aria-label="Letter text (edit कर सकते हैं)"></textarea>
  </div>
 
@@ -276,7 +291,8 @@ body.st #pvbtn{display:none!important}
    <div><label>Background</label><div class="g2"><input type="color" id="gc1" aria-label="Background colour 1" value="#4f46e5"><input type="color" id="gc2" aria-label="Background colour 2" value="#7c3aed"></div></div></div>
    <label class="ck"><input type="checkbox" id="ggrad" checked> Gradient</label>
    <canvas id="gc" width="1080" height="1080"></canvas>
-   <div class="rowb"><button data-act="gText">+ Text</button><button data-act="gRect">+ Shape</button><label style="margin:0"><span class="note">+ Image</span><input type="file" id="gimg" accept="image/*"></label><button class="dng" data-act="gDel">Delete</button><button data-act="gFront">Bring front</button><button class="pri" data-act="gExport">⬇ PNG</button></div>
+   <div class="rowb"><button data-act="gText">+ Text</button><button data-act="gRect">+ Shape</button><label style="margin:0"><span class="note">+ Image</span><input type="file" id="gimg" accept="image/*"></label><button class="dng" data-act="gDel">Delete</button><button data-act="gFront">Bring front</button><button data-act="gUndo">↶ Undo</button><button data-act="gSave">💾 Save design</button><button class="pri" data-act="gExport">⬇ PNG</button></div>
+   <div class="g2"><div><label>Saved designs</label><select id="gdesigns" aria-label="Saved designs"><option value="">—</option></select></div><div><label>&nbsp;</label><button class="dng" data-act="gDelDesign">Delete saved</button></div></div>
    <div id="gprops" style="display:none">
     <label>Text</label><textarea id="gtext" rows="2" aria-label="Text"></textarea>
     <div class="g2"><div><label>Size / width</label><input type="range" id="gw" min="10" max="1600" aria-label="Size / width"></div><div><label>Height (shape)</label><input type="range" id="gh" min="4" max="1800" aria-label="Height (shape)"></div>
@@ -374,13 +390,13 @@ const IC={mail:'<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',phone:'<path 
 const ico=k=>S.icons?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
 const contacts=()=>[[S.email,'mail'],[S.phone,'phone'],[S.location,'pin'],...csv(S.links).map(l=>[l,'link'])].filter(x=>x[0]);
 function build(){
- const s=S,tp=s.tpl,sd=['modern','mono','info'].includes(tp);
+ const s=S,tp=s.tpl,sd=['modern','mono','info','split'].includes(tp);
  const photo=s.showPhoto&&s.photo?`<img class="ph" src="${s.photo}" alt="">`:'';
  const contact=[s.email,s.phone,s.location,...csv(s.links)].filter(Boolean);
  const vis=s.order.filter(k=>!s.hidden[k]);
  const sec=(k,side)=>{const h=body(k,side);return h?`<section class="s-${k}"><h3>${esc(label(k))}</h3>${h}</section>`:''};
  if(sd){const L=vis.filter(k=>SIDE.includes(k)),M=vis.filter(k=>!SIDE.includes(k));
-  return `<aside>${photo}<section><h3>Contact</h3>${contacts().map(([v,k])=>`<div>${ico(k)}${esc(v)}</div>`).join('')}</section>${L.map(k=>sec(k,true)).join('')}</aside><main><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div>${M.map(k=>sec(k)).join('')}</main>`}
+  const AS=`<aside>${photo}<section><h3>Contact</h3>${contacts().map(([v,k])=>`<div>${ico(k)}${esc(v)}</div>`).join('')}</section>${L.map(k=>sec(k,true)).join('')}</aside>`,MN=`<main><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div>${M.map(k=>sec(k)).join('')}</main>`;return tp==='split'?MN+AS:AS+MN}
  return `<div class="hd">${photo}<div><h1>${esc(s.name||'Your Name')}</h1><div class="ti">${esc(s.title)}</div><div class="ct">${contacts().map(([v,k])=>`<span>${ico(k)}${esc(v)}</span>`).join(s.icons?'<span class="sp"></span>':' &nbsp;|&nbsp; ')}</div></div></div>`+vis.map(k=>sec(k)).join('');
 }
 function render(){
@@ -392,7 +408,7 @@ function render(){
  L.innerHTML=`<h1 style="color:var(--ac)">${esc(S.name)}</h1><div class="ct">${[S.email,S.phone,S.location].filter(Boolean).map(esc).join(' | ')}</div><div style="margin-top:1.4em">${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div><div class="body">${esc(S.cl.text)}</div>`;
  document.documentElement.style.setProperty('--ac',S.accent);
  $$('[data-tpl]').forEach(b=>b.classList.toggle('on',b.dataset.tpl===S.tpl));
- fit();renderCard();secUI();welcome();
+ fit();renderCard();secUI();welcome();meter();
 }
 function sheetH(){const p=$('#preview');if(getComputedStyle(p).display!=='none')return $('#sheet').offsetHeight;p.style.display='block';const h=$('#sheet').offsetHeight;p.style.display='';return h}
 function fit(){
@@ -404,7 +420,7 @@ addEventListener('resize',fit);
 let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(()=>{save();render()},120)};
 
 /* ---------- templates, presets, sections ---------- */
-const TPLS=[['classic','Classic','✅'],['compact','Compact','✅'],['minimal','Minimal','✅'],['executive','Executive','✅'],['timeline','Timeline','✅'],['banner','Banner','✅'],['elegant','Elegant','✅'],['creative','Creative','✅'],['bold','Bold','✅'],['modern','Modern','2-col'],['mono','Slate','2-col'],['info','Infographic','2-col']];
+const TPLS=[['classic','Classic','✅'],['compact','Compact','✅'],['minimal','Minimal','✅'],['executive','Executive','✅'],['timeline','Timeline','✅'],['banner','Banner','✅'],['elegant','Elegant','✅'],['creative','Creative','✅'],['bold','Bold','✅'],['clean','Clean','✅'],['corporate','Corporate','✅'],['badge','Badge','✅'],['modern','Modern','2-col'],['mono','Slate','2-col'],['info','Infographic','2-col'],['split','Split','2-col']];
 $('#tplGrid').innerHTML=TPLS.map(t=>`<button data-tpl="${t[0]}">${t[1]}<br><small>${t[2]}</small></button>`).join('');
 $('#sw').innerHTML=['#4f46e5','#0f766e','#b91c1c','#1d4ed8','#9333ea','#c2410c','#111827','#0e7490'].map(c=>`<i data-sw="${c}" style="background:${c}"></i>`).join('');
 const ord=first=>[...first,...ALL.filter(k=>!first.includes(k))];
@@ -443,6 +459,7 @@ $('#cstyle').onchange=renderCard;$('#cqr').onchange=renderCard;
 const inp=(l,i,f,ph,v)=>`<input data-l="${l}" data-i="${i}" data-f="${f}" placeholder="${ph}" value="${esc(v)}">`;
 const del=(l,i)=>`<button class="dng" data-act="del" data-l="${l}" data-i="${i}">Delete</button>`;
 function lists(){
+ if($('#bbT'))$('#bbT').innerHTML=S.exp.map((e,i)=>`<option value="${i}">${esc((e.role||'Role')+' @ '+(e.company||'Company'))}</option>`).join('')+'<option value="new">➕ नया experience</option>';
  $('#expList').innerHTML=S.exp.map((e,i)=>`<div class="ci"><div class="g2">${inp('exp',i,'role','Job title',e.role)}${inp('exp',i,'company','Company',e.company)}${inp('exp',i,'start','Start (Jan 2021)',e.start)}${inp('exp',i,'end','End / Present',e.end)}</div>${inp('exp',i,'loc','Location',e.loc)}<textarea data-l="exp" data-i="${i}" data-f="bullets" rows="4" placeholder="One achievement per line (Action verb + task + result)">${esc(e.bullets)}</textarea><div class="rowb"><button data-act="aiBul" data-i="${i}">✨ Improve bullets</button>${del('exp',i)}</div></div>`).join('');
  $('#eduList').innerHTML=S.edu.map((e,i)=>`<div class="ci"><div class="g2">${inp('edu',i,'degree','Degree',e.degree)}${inp('edu',i,'school','School / University',e.school)}${inp('edu',i,'year','Year',e.year)}${inp('edu',i,'score','CGPA / %',e.score)}</div><div class="rowb">${del('edu',i)}</div></div>`).join('');
  $('#projects').innerHTML=S.projects.map((e,i)=>`<div class="ci">${inp('projects',i,'name','Project name',e.name)}${inp('projects',i,'link','Link / tech',e.link)}<textarea data-l="projects" data-i="${i}" data-f="desc" rows="3" placeholder="One point per line">${esc(e.desc)}</textarea><div class="rowb">${del('projects',i)}</div></div>`).join('');
@@ -589,10 +606,10 @@ const acts={
  aiSummary:b=>run(b,aiSummary),aiImport:b=>run(b,aiImport),aiTailor:b=>run(b,aiTailor),aiAsk:b=>run(b,aiAsk),aiBul:b=>run(b,()=>aiBul(+b.dataset.i)),aiTool:b=>run(b,()=>aiTool(b.dataset.w)),clAI:b=>run(b,clAI),
  clLocal(){S.cl.text=clLocal();fill();save()},
  cardStudio(){$('[data-tab=t8]').click();loadT('card')},
- gText(){G.layers.push(gT('Your text',G.w/2,G.h/2,Math.round(G.w/14),'#ffffff',true,'center'));G.sel=G.layers.length-1;syncProps();draw()},
- gRect(){G.layers.push(gR(G.w*.2,G.h*.4,G.w*.6,G.h*.2,'#ffffff',24,.9));G.sel=G.layers.length-1;syncProps();draw()},
- gDel(){if(G.sel>=0){G.layers.splice(G.sel,1);G.sel=-1;syncProps();draw()}},
- gFront(){if(G.sel>=0){G.layers.push(G.layers.splice(G.sel,1)[0]);G.sel=G.layers.length-1;draw()}},
+ gText(){gsnap();G.layers.push(gT('Your text',G.w/2,G.h/2,Math.round(G.w/14),'#ffffff',true,'center'));G.sel=G.layers.length-1;syncProps();draw()},
+ gRect(){gsnap();G.layers.push(gR(G.w*.2,G.h*.4,G.w*.6,G.h*.2,'#ffffff',24,.9));G.sel=G.layers.length-1;syncProps();draw()},
+ gDel(){if(G.sel>=0){gsnap();G.layers.splice(G.sel,1);G.sel=-1;syncProps();draw()}},
+ gFront(){if(G.sel>=0){gsnap();G.layers.push(G.layers.splice(G.sel,1)[0]);G.sel=G.layers.length-1;draw()}},
  gExport(b){run(b,async()=>{draw(false);const bl=await new Promise(r=>cv.toBlob(r,'image/png'));draw();await saveBlob('design_'+Date.now()+'.png',bl)})}
 };
 $('#jsonfile').onchange=async e=>{try{S=norm(JSON.parse(await e.target.files[0].text()));fill();save();$('#cvdlg').close();toast('Restore हो गया')}catch{toast('गलत file')}};
@@ -624,8 +641,11 @@ function ats(){
  add(4,lenR>=.7,'l','Bullets 8–28 words के रखें');
  add(5,!weak.length,'m','कमज़ोर/घिसे-पिटे phrases हटाएँ: '+weak.join(', '));
  add(3,!/\b(I|my|me)\b/.test(txt),'l','CV में "I / my / me" न लिखें');
+ const pas=bl.filter(b=>/\b(was|were|been|being|is|are)\s+\w+(ed|en)\b/i.test(b)).length;add(4,!pas,'l',`Passive voice कम करें ("was handled" की जगह "Handled") — ${pas} bullet`);
+ const fw={};bl.forEach(b=>{const w=words(b)[0];if(w)fw[w]=(fw[w]||0)+1});const rp=Object.entries(fw).filter(x=>x[1]>2).map(x=>x[0]);add(3,!rp.length,'l','एक ही शब्द से कई bullets शुरू हो रहे हैं: '+rp.join(', ')+' — अलग verbs लें');
+ const fl=[...new Set((txt.match(/\b(very|really|various|etc\.?|basically|actually|stuff|things)\b/gi)||[]).map(x=>x.toLowerCase()))];add(3,!fl.length,'l','भराव वाले शब्द हटाएँ: '+fl.join(', '));
  add(5,pages<=2.05,'m',`CV ≈ ${pages.toFixed(1)} pages है — 1–2 pages रखें (Design → Fit to 1 page)`);
- add(5,!['modern','mono','info'].includes(S.tpl),'l','2-column template पुराने ATS में गड़बड़ कर सकता है — online apply के लिए single-column चुनें');
+ add(5,!['modern','mono','info','split'].includes(S.tpl),'l','2-column template पुराने ATS में गड़बड़ कर सकता है — online apply के लिए single-column चुनें');
  let kw='';const jd=$('#jd').value.trim();
  if(jd){const f={};words(jd).filter(w=>w.length>2&&!STOP.has(w)).forEach(w=>f[w]=(f[w]||0)+1);
   const top=Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]),have=new Set(words(allText())),hit=top.filter(w=>have.has(w)),miss=top.filter(w=>!have.has(w));
@@ -674,8 +694,12 @@ const TOOLS={linkedin:'Write a LinkedIn headline (max 220 chars) and an About se
 async function aiTool(w){const t=await ai(`${TOOLS[w]} Do not invent facts about the candidate. Target: ${$('#tgt').value||S.title||'(not given)'}\nJob description (if any): ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}`);
  $('#aiOut').innerHTML=`<div class="out">${esc(t)}</div><div class="rowb"><button onclick="navigator.clipboard.writeText(this.parentNode.previousSibling.textContent);toast('Copied')">Copy</button></div>`}
 async function aiAsk(){const q=$('#ask').value.trim();if(!q)return;$('#askOut').innerHTML='<div class="out">…</div>';const t=await ai(`You are a concise, practical career coach for Indian job seekers. Reply in the user's language.\nCandidate: ${ctx()}\n\nQuestion: ${q}`);$('#askOut').innerHTML=`<div class="out">${esc(t)}</div>`}
-function clLocal(){const c=S.cl,y=yrs(),sk=sk().slice(0,3).join(', '),e=S.exp[0];
- return `Dear ${c.manager||'Hiring Manager'},\n\nI am writing to express my interest in the ${c.role||S.title||'open'} position at ${c.company||'your company'}. ${y?`With ${y}+ years of experience`:'With my background'}${sk?` in ${sk}`:''}, I am confident that I can contribute effectively to your team.\n\n${e&&e.role?`In my role as ${e.role}${e.company?' at '+e.company:''}, `:''}I have focused on delivering measurable results, collaborating across teams and continuously improving my skills.${c.notes?'\n\n'+c.notes:''}\n\nI would welcome the opportunity to discuss how my experience aligns with your needs. Thank you for your time and consideration.\n\nSincerely,\n${S.name}\n${[S.phone,S.email].filter(Boolean).join(' | ')}`}
+function clLocal(){const c=S.cl,y=yrs(),skl=sk().slice(0,3).join(', '),e=S.exp[0],tone=($('#cltone')||{}).value||'formal';
+ const role=c.role||S.title||'open',co=c.company||'your company',hi=`Dear ${c.manager||'Hiring Manager'},`,sign=`\n\nSincerely,\n${S.name}\n${[S.phone,S.email].filter(Boolean).join(' | ')}`,note=c.notes?'\n\n'+c.notes:'';
+ const exp=e&&e.role?`In my role as ${e.role}${e.company?' at '+e.company:''}, `:'';
+ if(tone==='confident')return `${hi}\n\nYou need someone who can deliver as a ${role} from day one — that is exactly what I offer. ${y?`Over ${y}+ years`:'Through my work so far'}${skl?` I have built strong expertise in ${skl}`:' I have built strong, practical skills'} and a record of measurable results.\n\n${exp}I take ownership, move fast and focus on outcomes that matter to the business.${note}\n\nI would value a conversation about how I can help ${co} reach its goals.`+sign;
+ if(tone==='fresher')return `${hi}\n\nI am excited to apply for the ${role} position at ${co}. As a motivated early-career professional${skl?` with hands-on skills in ${skl}`:''}, I am eager to learn quickly and contribute to your team.\n\n${S.projects[0]&&S.projects[0].name?`Through projects such as ${S.projects[0].name}, `:'Through my academic projects and internships, '}I have practised solving real problems, working in teams and meeting deadlines.${note}\n\nThank you for considering my application. I would be grateful for the opportunity to interview.`+sign;
+ return `${hi}\n\nI am writing to express my interest in the ${role} position at ${co}. ${y?`With ${y}+ years of experience`:'With my background'}${skl?` in ${skl}`:''}, I am confident that I can contribute effectively to your team.\n\n${exp}I have focused on delivering measurable results, collaborating across teams and continuously improving my skills.${note}\n\nI would welcome the opportunity to discuss how my experience aligns with your needs. Thank you for your time and consideration.`+sign}
 async function clAI(){const c=S.cl;S.cl.text=(await ai(`Write a concise, genuine cover letter (170-220 words) for ${c.role||S.title} at ${c.company||'the company'}${c.manager?', addressed to '+c.manager:''}. ${RULES} Extra points to include: ${c.notes||'none'}. Job description: ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}\nReturn only the letter body from the greeting to the sign-off with the candidate name.`)).trim();fill();save()}
 
 /* ---------- CV file import ---------- */
@@ -719,7 +743,7 @@ function initStudio(){if(initStudio.d)return draw();initStudio.d=1;$('#stpls').i
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)loadT(b.dataset.st)});
 $('#gsize').onchange=e=>{const[w,h]=e.target.value.split('x').map(Number);setSize(w,h)};
 [['#gc1','c1'],['#gc2','c2']].forEach(([s,k])=>$(s).oninput=e=>{G[k]=e.target.value;draw()});$('#ggrad').onchange=e=>{G.grad=e.target.checked;draw()};
-$('#gimg').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const w=Math.min(G.w*.5,im.width);G.layers.push({t:'img',el:im,x:G.w*.25,y:G.h*.25,w,h:w*im.height/im.width,ratio:im.height/im.width});G.sel=G.layers.length-1;syncProps();draw()};im.src=URL.createObjectURL(f)};
+$('#gimg').onchange=e=>{const f=e.target.files[0];if(!f)return;gsnap();const im=new Image();im.onload=()=>{const w=Math.min(G.w*.5,im.width);G.layers.push({t:'img',el:im,src:im.src,x:G.w*.25,y:G.h*.25,w,h:w*im.height/im.width,ratio:im.height/im.width});G.sel=G.layers.length-1;syncProps();draw()};const fr=new FileReader();fr.onload=()=>im.src=fr.result;fr.readAsDataURL(f)};
 function syncProps(){const L=G.layers[G.sel],p=$('#gprops');p.style.display=L?'block':'none';if(!L)return;
  const t=L.t==='text';$('#gtext').parentNode;$('#gtext').style.display=t?'block':'none';$('#gtext').value=t?L.text:'';
  $('#gw').value=t?L.size:L.w;$('#gh').disabled=t||L.t==='img';$('#gh').value=L.h||0;$('#gcol').value=L.color||'#ffffff';$('#gcol').disabled=L.t==='img';$('#galign').value=L.align||'left';$('#gbold').checked=!!L.bold;$('#gfont').value=L.font||'Arial';$('#gfont').disabled=L.t!=='text'}
@@ -787,10 +811,55 @@ libInit();
 addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const t=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;const k=e.key.toLowerCase();if(k==='z'&&!e.shiftKey){e.preventDefault();hist(-1)}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();hist(1)}});
 /* ---------- onboarding ---------- */
 function welcome(){const w=$('#welcome');if(!w)return;w.style.display=(S.name||S.exp.length||localStorage.getItem('procv.seen'))?'none':'block'}
+/* ---------- Studio undo + saved designs ---------- */
+const GH=[];function gsnap(){GH.push({w:G.w,h:G.h,c1:G.c1,c2:G.c2,grad:G.grad,layers:G.layers.map(L=>({...L}))});if(GH.length>40)GH.shift()}
+function gApply(d){Object.assign(G,{c1:d.c1,c2:d.c2,grad:d.grad});G.layers=d.layers.map(L=>({...L}));G.sel=-1;$('#gc1').value=G.c1;$('#gc2').value=G.c2;$('#ggrad').checked=G.grad;setSize(d.w,d.h);syncProps()}
+acts.gUndo=()=>{if(!GH.length)return toast('और undo नहीं');gApply(GH.pop())};
+const gDesigns=()=>{try{return JSON.parse(localStorage.getItem('procv.designs')||'[]')}catch{return []}};
+function gList(){const d=gDesigns();$('#gdesigns').innerHTML='<option value="">—</option>'+d.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('')}
+acts.gSave=()=>{const n=prompt('Design का नाम','Design '+(gDesigns().length+1));if(!n)return;const d=gDesigns();d.unshift({name:n.slice(0,40),w:G.w,h:G.h,c1:G.c1,c2:G.c2,grad:G.grad,layers:G.layers.map(L=>{const o={...L};delete o.el;return o})});try{localStorage.setItem('procv.designs',JSON.stringify(d.slice(0,20)));gList();toast('Design saved ✔')}catch{toast('Storage full – कुछ पुराने designs हटाएँ')}};
+$('#gdesigns').onchange=e=>{const d=gDesigns()[+e.target.value];if(!d)return;gsnap();const L=d.layers.map(x=>({...x}));let n=L.filter(x=>x.t==='img').length;const go=()=>gApply({...d,layers:L});if(!n)return go();L.forEach(x=>{if(x.t==='img'){const im=new Image();im.onload=()=>{if(--n===0)go()};x.el=im;im.src=x.src}})};
+acts.gDelDesign=()=>{const i=$('#gdesigns').value;if(i==='')return toast('पहले saved design चुनें');if(!confirm('यह saved design हटाएँ?'))return;const d=gDesigns();d.splice(+i,1);localStorage.setItem('procv.designs',JSON.stringify(d));gList()};
+cv.addEventListener('pointerdown',()=>{if(G.sel>=0)gsnap()},true);$('#gprops').addEventListener('focusin',gsnap);
+gList();
+
+/* ---------- Profile completeness ---------- */
+function meter(){const m=$('#meter');if(!m)return;const bl=S.exp.flatMap(e=>lines(e.bullets));
+ const C=[[S.name,'नाम'],[S.title,'Job title'],[S.email,'Email'],[S.phone,'Phone'],[S.location,'City'],[S.links,'LinkedIn / link'],[words(S.summary).length>=30,'Summary (30+ words)'],[S.exp.some(e=>e.role&&e.company),'Experience'],[bl.length>=3,'3+ bullets'],[S.edu.length,'Education'],[sk().length>=8,'8+ skills'],[S.certs||S.achievements,'Certifications / achievements'],[S.languages,'Languages']];
+ const done=C.filter(c=>c[0]).length,p=Math.round(done/C.length*100),next=C.find(c=>!c[0]);
+ m.innerHTML=`<b>Profile ${p}%</b> <span class="note">${next?'अगला: '+next[1]:'🎉 पूरा!'}</span><div class="bar"><i style="width:${p}%;background:${p>=80?'#16a34a':p>=50?'#d97706':'#dc2626'}"></i></div>`}
+
+/* ---------- Bullet builder ---------- */
+const cap=x=>x?x[0].toUpperCase()+x.slice(1):'';
+function bbText(){const v=$('#bbV').value.trim(),w=$('#bbW').value.trim(),h=$('#bbH').value.trim(),r=$('#bbR').value.trim();if(!v&&!w)return '';
+ return [cap(v)+(w?' '+w:''),h?(/^(using|with|via|through|by)\b/i.test(h)?h:'using '+h):''].filter(Boolean).join(' ')+(r?', '+(/^(by|cutting|reducing|increasing|saving|resulting|achieving|leading|improving|raising|growing|boosting|which|to)\b/i.test(r)?r:'resulting in '+r):'')}
+['#bbV','#bbW','#bbH','#bbR'].forEach(x=>$(x).addEventListener('input',()=>$('#bbP').textContent=bbText()||'…'));
+$('#verbs').innerHTML=[...VERBS].map(v=>`<option value="${cap(v)}">`).join('');
+acts.bbAdd=()=>{const t=bbText();if(!t)return toast('Verb और task भरें');let i=+$('#bbT').value;if(!S.exp[i]){S.exp.push({role:S.title||'',company:''});i=S.exp.length-1}S.exp[i].bullets=lines(S.exp[i].bullets).concat(t).join('\n');['#bbV','#bbW','#bbH','#bbR'].forEach(x=>$(x).value='');$('#bbP').textContent='…';lists();save();render();toast('Bullet जुड़ा ✔')};
+
+/* ---------- Offline import (no AI) ---------- */
+function offlineParse(t){const L=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),j={};
+ const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)j.email=em[0];const ph=t.match(/\+?\d[\d\s-]{8,}\d/);if(ph)j.phone=ph[0].trim();
+ const ln=t.match(/(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|behance\.net)\/[^\s,|]+/gi);if(ln)j.links=[...new Set(ln)].join(', ');
+ const nm=L.find(l=>!/[@\d]|http|linkedin|resume|curriculum/i.test(l)&&l.split(/\s+/).length<=5);if(nm)j.name=nm;
+ const H={summary:/^(professional summary|summary|profile|about( me)?|career objective|objective)\s*:?$/i,skills:/^(key skills|technical skills|skills|core competencies|top skills)\s*:?$/i,exp:/^(work experience|professional experience|experience|employment( history)?|work history)\s*:?$/i,edu:/^(education|academic( details)?|qualifications?)\s*:?$/i,certs:/^(certifications?|licen[cs]es?( & certifications)?|courses)\s*:?$/i,languages:/^languages?( known)?\s*:?$/i,projects:/^(projects?|academic projects)\s*:?$/i};
+ let cur=null;const B={};L.forEach(l=>{const h=Object.keys(H).find(k=>H[k].test(l));if(h){cur=h;B[h]=[];return}if(cur)B[cur].push(l.replace(/^[•\-*▪●]\s*/,''))});
+ if(B.summary)j.summary=B.summary.join(' ');if(B.skills)j.skills=B.skills.join(',').split(/[,•|·]/).map(x=>x.trim()).filter(Boolean).join(', ');
+ if(B.certs)j.certs=B.certs.join('\n');if(B.languages)j.languages=B.languages.join(', ');
+ if(B.exp&&B.exp.length)j.exp=[{role:B.exp[0],company:B.exp[1]||'',bullets:B.exp.slice(2).join('\n')}];
+ if(B.edu&&B.edu.length)j.edu=[{degree:B.edu[0],school:B.edu[1]||'',year:(B.edu.join(' ').match(/(?:19|20)\d{2}/g)||['']).pop()}];
+ if(B.projects&&B.projects.length)j.projects=[{name:B.projects[0],link:'',desc:B.projects.slice(1).join('\n')}];
+ return j}
+acts.offImport=()=>{const t=$('#cvpaste').value.trim();if(!t)return toast('पहले CV file चुनें या text paste करें');const j=offlineParse(t);const n=Object.keys(j).length;if(!n)return toast('कुछ पहचान नहीं पाया — AI import आज़माएँ');S=norm({...S,...j});fill();save();toast(`Basic import ✔ (${n} हिस्से) — experience ठीक से बाँटें और जाँचें`)};
+
+/* ---------- Biodata language ---------- */
+const BIO_MAP=[['Date of Birth','जन्म तिथि'],['Time of Birth','जन्म समय'],['Place of Birth','जन्म स्थान'],['Height','ऊँचाई'],['Religion / Community','धर्म / समुदाय'],['Gotra','गोत्र'],['Rashi / Nakshatra','राशि / नक्षत्र'],['Manglik','मांगलिक'],['Education','शिक्षा'],['Occupation','व्यवसाय'],['Annual Income','वार्षिक आय'],["Father's Name",'पिता का नाम'],["Father's Occupation",'पिता का व्यवसाय'],["Mother's Name",'माता का नाम'],["Mother's Occupation",'माता का व्यवसाय'],['Brothers','भाई'],['Sisters','बहन'],['Family Type','परिवार का प्रकार'],['Native Place','मूल निवास'],['Address','पता'],['Contact Number','संपर्क नंबर'],['Email','ईमेल']];
+acts.bioLang=()=>{const b=S.bio,toHi=b.lang!=='hi';['personal','family','contact'].forEach(f=>{b[f]=String(b[f]||'').split('\n').map(l=>{const i=l.indexOf(':');if(i<0)return l;const k=l.slice(0,i).trim(),m=BIO_MAP.find(x=>x[toHi?0:1]===k);return m?m[toHi?1:0]+':'+l.slice(i+1):l}).join('\n')});b.lang=toHi?'hi':'en';fill();save()};
+
 /* ---------- Biodata ---------- */
 function bioHTML(){const b=S.bio,rows=t=>String(t||'').split('\n').map(l=>{l=l.trim();if(!l)return '';const i=l.indexOf(':');if(i<0)return `<tr><td colspan="2">${esc(l)}</td></tr>`;const k=l.slice(0,i).trim(),v=l.slice(i+1).trim();return v?`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`:''}).join('');
- const sec=(t,h)=>h?`<h3>${t}</h3><table>${h}</table>`:'';
- return `${b.heading?`<div class="bh">${esc(b.heading)}</div>`:''}<h1>${esc(b.name||S.name||'Name')}</h1><div class="bt">BIODATA</div>${S.photo?`<img class="bp" src="${S.photo}" alt="">`:''}${sec('Personal Details',rows(b.personal))}${sec('Family Details',rows(b.family))}${sec('Contact Details',rows(b.contact))}${b.about?`<h3>About / Expectations</h3><p style="white-space:pre-line">${esc(b.about)}</p>`:''}`}
+ const sec=(t,h)=>h?`<h3>${t}</h3><table>${h}</table>`:'',hi=b.lang==='hi',T=hi?['बायोडाटा','व्यक्तिगत विवरण','पारिवारिक विवरण','संपर्क विवरण','परिचय / अपेक्षाएँ']:['BIODATA','Personal Details','Family Details','Contact Details','About / Expectations'];
+ return `${b.heading?`<div class="bh">${esc(b.heading)}</div>`:''}<h1>${esc(b.name||S.name||'Name')}</h1><div class="bt">${T[0]}</div>${S.photo?`<img class="bp" src="${S.photo}" alt="">`:''}${sec(T[1],rows(b.personal))}${sec(T[2],rows(b.family))}${sec(T[3],rows(b.contact))}${b.about?`<h3>${T[4]}</h3><p style="white-space:pre-line">${esc(b.about)}</p>`:''}`}
 acts.printBio=b=>{document.body.dataset.view='bio';run(b,()=>pdfOut($('#bio'),fname()+'_Biodata.pdf'))};
 
 /* ---------- ATS X-Ray + date checks + 6-second test ---------- */

@@ -8,15 +8,15 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 
 ## P1 — make users choose ProCV
 4. **Job follow-up reminders** (🔒 dep: local-notifications) — AC: "Applied" job older than 7 days shows a phone notification once.
-5. **More templates (4 → 16+)** — AC: each new template passes the all-templates test and fits 1 page with sample data.
-6. **Hindi-label biodata preset + 2 more biodata designs** — AC: one tap switches labels to Hindi; test renders rows.
-7. **Studio undo + save/load designs** — AC: undo restores last layer change; designs persist after reload.
+5. ✅ (16 templates, v9) **More templates** — AC: each new template passes the all-templates test and fits 1 page with sample data.
+6. ✅ (v9) **Hindi-label biodata preset + 2 more biodata designs** — AC: one tap switches labels to Hindi; test renders rows.
+7. ✅ (v9) **Studio undo + save/load designs** — AC: undo restores last layer change; designs persist after reload.
 8. **Library depth: 10 roles per industry + govt exam formats (SSC/Railway/State PSC)** — AC: library test counts.
 9. **Recruiter share link** (🔒 hosting decision) — AC: one link opens the web resume; no CV data stored without consent.
 
 ## P2 — polish
-10. Cover letter templates (3 tones) offline — AC: three distinct outputs without AI.
-11. LinkedIn profile PDF import mapping — AC: sample LinkedIn PDF fills exp/edu.
+10. ✅ (v9) Cover letter templates (3 tones) offline — AC: three distinct outputs without AI.
+11. 🟡 (v9: offline basic CV import; LinkedIn-specific mapping still open) LinkedIn profile PDF import mapping — AC: sample LinkedIn PDF fills exp/edu.
 12. Performance budget: first render < 1.5 s on low-end Android (measure, then fix).
 13. 🔒 Play Billing + Pro plan (pricing decision by owner).
 
@@ -24,3 +24,6 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 - `feedback` GitHub issues from the in-app "💬 Feedback" button (data-analyst groups them weekly).
 - Play Store reviews (owner pastes export into an issue).
 - Competitor scan in `docs/MARKET.md` (weekly research cycle).
+
+## Added in v9 (done)
+- Profile completeness meter, STAR bullet builder (offline), writing checks (passive voice, repeated verbs, fillers), offline CV import, bug fix: offline cover letter crashed.
