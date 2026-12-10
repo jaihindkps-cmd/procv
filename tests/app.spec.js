@@ -189,3 +189,13 @@ test('profile completeness meter updates', async ({ page }) => {
   const b = await page.locator('#meter').innerText();
   expect(parseInt(b.match(/(\d+)%/)[1])).toBeGreaterThan(parseInt(a.match(/(\d+)%/)[1]));
 });
+
+test('library: 10+ roles per industry and one-tap example CV', async ({ page }) => {
+  await open(page);
+  expect(await page.evaluate(() => Math.min(...LIB.map(x => x.roles.length)))).toBeGreaterThanOrEqual(10);
+  await page.click('[data-tab=t9]');
+  await page.fill('#libSearch', 'nurse');
+  await page.click('[data-act=libSample]');
+  const s = await page.evaluate(() => ({ t: S.title, n: S.exp.length, cvs: Object.keys(DB.list).length, sum: S.summary }));
+  expect(s.n).toBe(2); expect(s.cvs).toBe(2); expect(s.t).toMatch(/Nurse/i); expect(s.sum.length).toBeGreaterThan(30);
+});

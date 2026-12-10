@@ -225,7 +225,7 @@ body.st #pvbtn{display:none!important}
   <label>Industry / Branch खोजें (role लिखें: civil, nurse, driver, SEO…)</label><input id="libSearch" aria-label="Industry / role search" placeholder="जैसे: site engineer">
   <label>Industry</label><select id="libInd" aria-label="Industry"></select>
   <label>Role</label><select id="libRole" aria-label="Role"></select>
-  <div class="rowb"><button data-act="libTitle">इसे मेरा Job title बनाएँ</button><button data-act="libAllSkills">सब Skills जोड़ें</button></div>
+  <div class="rowb"><button data-act="libTitle">इसे मेरा Job title बनाएँ</button><button data-act="libAllSkills">सब Skills जोड़ें</button><button class="pri" data-act="libSample">📄 इस role का Example CV (नई copy)</button></div>
   <label>Bullets/Projects किस experience में जोड़ें?</label><select id="libTarget" aria-label="Target experience"></select>
   <div id="libBody"></div>
   <h2>✨ मेरे अपने project के लिए AI bullets</h2>
@@ -802,6 +802,12 @@ document.addEventListener('click',e=>{
  else if(k==='projExp')addBullets(d.proj[i].b);
  else if(k==='projAdd'){S.projects.push({name:d.proj[i].n,link:'',desc:d.proj[i].b.join('\n')});lists();save();render();toast('Project जुड़ा — [X] भरें')}
 });
+acts.libSample=()=>{const d=curInd(),role=$('#libRole').value||d.roles[0],id='cv'+Date.now();
+ const data=JSON.parse(JSON.stringify(S));Object.assign(data,{title:role,summary:'',skills:d.skills.slice(0,8).concat(d.tools.slice(0,4)).join(', '),certs:d.certs[0]||'',
+  exp:[{role,company:'[Company name]',loc:'[City]',start:'[Mon YYYY]',end:'Present',bullets:d.bul.slice(0,4).join('\n')},{role:role.replace(/^(Senior|Lead|Head|Chief)\s+/i,''),company:'[Previous company]',loc:'[City]',start:'[Mon YYYY]',end:'[Mon YYYY]',bullets:d.bul.slice(4,7).join('\n')}],
+  projects:d.proj.slice(0,1).map(p=>({name:p.n,link:'',desc:p.b.join('\n')})),order:ord(['summary','skills','exp','projects','edu','certs','achievements'])});
+ DB.list[id]={name:'Example – '+role,data};DB.cur=id;S=norm(data);S.summary=fillSum(d.sum[0]);H.u=[];H.r=[];H.last=null;fill();save();
+ toast('Example CV बना ✔ — [ ] वाली जगहें अपनी असली जानकारी से भरें')};
 acts.libTitle=()=>{S.title=$('#libRole').value;$('[data-k=title]').value=S.title;save();render()};
 acts.libAllSkills=()=>{const d=curInd();d.skills.forEach(addSkill);$('[data-k=skills]').value=S.skills;save();render();renderLib()};
 acts.aiProjBul=b=>run(b,async()=>{const t=$('#libProj').value.trim();if(!t)return toast('पहले project का वर्णन लिखें');
@@ -926,6 +932,13 @@ acts.miAns=b=>run(b,async()=>{const a=$('#miA').value.trim();if(!a)return toast(
  $('#miF').innerHTML=`<div class="sev ${sc>=7?'g':sc>=4?'m':'h'}"><b>Score: ${sc}/10</b></div><div class="note">👍 ${esc(f.good||'')}</div><div class="note">🛠 ${esc(f.improve||'')}</div><div class="out">💡 ${esc(f.better_answer||'')}</div><div class="rowb"><button data-act="${last?'miEnd':'miNext'}">${last?'Result देखें':'Next question'}</button></div>`});
 acts.miNext=()=>{MI.i++;miShow()};
 acts.miEnd=()=>{const avg=(MI.sc.reduce((a,x)=>a+x,0)/MI.sc.length).toFixed(1);$('#mi').innerHTML=`<div class="lcard"><h2>Interview result: ${avg}/10</h2><div class="note">${avg>=7?'बहुत अच्छा! असली interview के लिए तैयार।':avg>=4?'ठीक है — 💡 वाले बेहतर जवाब दोबारा पढ़ें और फिर से practice करें।':'और practice चाहिए — हर जवाब में STAR तरीका (Situation, Task, Action, Result) अपनाएँ।'}</div><div class="rowb"><button data-act="miStart">फिर से practice</button></div></div>`};
+
+/* ---------- Android back button ---------- */
+if(native()&&Capacitor.Plugins&&Capacitor.Plugins.App){Capacitor.Plugins.App.addListener('backButton',()=>{
+ const dl=[...document.querySelectorAll('dialog')].find(d=>d.open);if(dl)return dl.close();
+ if(document.body.classList.contains('mp'))return $('#pvbtn').click();
+ const on=$('.tabs button.on');if(on&&on.dataset.tab!=='t1')return $('[data-tab=t1]').click();
+ if(Date.now()-(window.__bk||0)<2000)return Capacitor.Plugins.App.exitApp();window.__bk=Date.now();toast('बाहर निकलने के लिए फिर से Back दबाएँ')})}
 
 /* ---------- boot ---------- */
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});

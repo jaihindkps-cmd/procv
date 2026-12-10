@@ -4,14 +4,14 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 ## P0 — launch blockers
 1. 🔒 **Deploy AI proxy** (`server/`) and set `PROXY` — AC: AI buttons work with no user key; daily limit message shown at limit. *Owner must create Cloudflare + Gemini accounts.*
 2. 🔒 **First Play Store release** — AC: privacy email filled, Pages on, `Release AAB` workflow green, internal testing track live (`docs/PLAY_STORE.md`).
-3. **Android back button** — AC: Back closes open dialog / returns from Preview / previous tab before exiting. (Needs @capacitor/app → 🔒 dependency.)
+3. ✅ (v10, adds @capacitor/app — needs-human) **Android back button** — AC: Back closes open dialog / returns from Preview / previous tab before exiting. (Needs @capacitor/app → 🔒 dependency.)
 
 ## P1 — make users choose ProCV
 4. **Job follow-up reminders** (🔒 dep: local-notifications) — AC: "Applied" job older than 7 days shows a phone notification once.
 5. ✅ (16 templates, v9) **More templates** — AC: each new template passes the all-templates test and fits 1 page with sample data.
 6. ✅ (v9) **Hindi-label biodata preset + 2 more biodata designs** — AC: one tap switches labels to Hindi; test renders rows.
 7. ✅ (v9) **Studio undo + save/load designs** — AC: undo restores last layer change; designs persist after reload.
-8. **Library depth: 10 roles per industry + govt exam formats (SSC/Railway/State PSC)** — AC: library test counts.
+8. 🟡 (v10: 10+ roles per industry, 257 total; govt exam formats open) **Library depth: 10 roles per industry + govt exam formats (SSC/Railway/State PSC)** — AC: library test counts.
 9. **Recruiter share link** (🔒 hosting decision) — AC: one link opens the web resume; no CV data stored without consent.
 
 ## P2 — polish
@@ -27,3 +27,4 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 
 ## Added in v9 (done)
 - Profile completeness meter, STAR bullet builder (offline), writing checks (passive voice, repeated verbs, fillers), offline CV import, bug fix: offline cover letter crashed.
+- v10: one-tap Example CV per role (library), Android back: closes dialog → preview → tab → double-press exit.

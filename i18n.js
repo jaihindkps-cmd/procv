@@ -184,6 +184,9 @@ const D=[
 ['Storage full – कुछ पुराने designs हटाएँ','Storage full – delete some old designs'],
 ['पहले saved design चुनें','Select a saved design first'],['यह saved design हटाएँ?','Delete this saved design?'],
 ['🎉 पूरा!','🎉 Complete!'],['अगला:','Next:'],['नाम','Name'],
+['📄 इस role का Example CV (नई copy)','📄 Example CV for this role (new copy)'],
+['Example CV बना ✔ — [ ] वाली जगहें अपनी असली जानकारी से भरें','Example CV created ✔ — replace the [ ] parts with your real details'],
+['बाहर निकलने के लिए फिर से Back दबाएँ','Press Back again to exit'],
 ['छिपाएँ','Hide']
 ].sort((a,b)=>b[0].length-a[0].length);
 const SHORT={'लें':'download.','न लिखें':'','CV में':''};
