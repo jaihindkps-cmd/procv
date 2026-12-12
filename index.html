@@ -130,7 +130,7 @@ dialog{border:0;border-radius:12px;padding:16px;max-width:430px;width:92vw}dialo
 #pvbtn{display:none;position:fixed;right:14px;bottom:18px;z-index:20;border-radius:99px;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);background:#4f46e5;color:#fff;border-color:#4f46e5}
 body.st #pvbtn{display:none!important}
 #gwrap{max-width:900px;margin:0 auto}#gc{width:100%;max-height:70vh;object-fit:contain;background:#ddd;touch-action:none;border:1px solid var(--bd);border-radius:8px}
-@media(max-width:900px){#pvbtn{display:block}.preview{display:none}body.mp .preview{display:block}body.mp .editor{display:none}.layout{display:block;height:auto}.editor{border:0}.preview{padding:8px}header h1{display:none}}
+@media(max-width:900px){.editor{padding-bottom:96px}#pvbtn{display:block}.preview{display:none}body.mp .preview{display:block}body.mp .editor{display:none}.layout{display:block;height:auto}.editor{border:0}.preview{padding:8px}header h1{display:none}}
 @media print{
  @page{size:A4;margin:0}.preview{display:block!important}#pvbtn{display:none!important}
  body{background:#fff}header,.editor,#toast,#pg{display:none!important}
@@ -142,6 +142,7 @@ body.st #pvbtn{display:none!important}
 <header>
  <h1>📄 ProCV</h1>
  <select id="cvsel" title="My CVs"></select>
+ <span id="saved" class="note" aria-live="polite" style="white-space:nowrap"></span>
  <button data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button data-act="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
  <button data-act="cvmenu">⋯</button>
  <button data-act="settings">⚙</button>
@@ -153,7 +154,7 @@ body.st #pvbtn{display:none!important}
 
  <div class="pane on" id="t1">
   <div id="meter" class="meter"></div>
-  <div id="welcome" class="lcard" style="display:none;background:#eef2ff;border-color:#c7d2fe"><b>👋 ProCV में स्वागत है — 3 आसान कदम</b>
+  <div id="welcome" class="lcard" style="display:none;background:#eef2ff;border-color:#c7d2fe"><b>👋 ProCV में स्वागत है — 3 आसान कदम</b><div class="note">✅ 100% free: download, कोई watermark नहीं, कोई subscription नहीं, कोई ads नहीं। डेटा सिर्फ़ आपके फोन में।</div>
    <ol style="margin:6px 0 4px;padding-left:20px;font-size:13px"><li><b>📚 Library</b> में अपनी industry/role चुनें और skills, बुलेट जोड़ें</li><li>नीचे नाम, संपर्क और experience भरें (पुराना CV हो तो import करें)</li><li><b>ATS</b> में score देखें, कमियाँ सुधारें और <b>⬇ PDF</b> लें</li></ol>
    <div class="rowb"><button class="pri" data-act="goLib">Library खोलें</button><button data-act="sample">Sample देखें</button><button data-act="hideWelcome">छिपाएँ</button></div></div>
   <details open><summary>📥 पुराना CV import (PDF / TXT / paste)</summary>
@@ -185,7 +186,8 @@ body.st #pvbtn{display:none!important}
    <div class="g2"><div><label>Action verb</label><input id="bbV" list="verbs" aria-label="Action verb" placeholder="Led / Built / Reduced"></div><div><label>क्या किया? (task)</label><input id="bbW" aria-label="Task" placeholder="checkout API redesign"></div>
    <div><label>कैसे / किस tool से?</label><input id="bbH" aria-label="How" placeholder="Node.js and Redis"></div><div><label>नतीजा (संख्या के साथ)</label><input id="bbR" aria-label="Result" placeholder="cutting latency by 40%"></div></div>
    <div class="out" id="bbP">…</div><div class="rowb"><button class="pri" data-act="bbAdd">Bullet जोड़ें</button></div>
-   <datalist id="verbs"></datalist></details>
+   <datalist id="verbs"></datalist>
+   <h2>📚 Phrase bank</h2><input id="pbQ" aria-label="Search phrases" placeholder="खोजें: cost, team, safety, sales…"><div id="pbList" style="max-height:260px;overflow:auto"></div></details>
   <h2>Education</h2><div id="eduList"></div><button data-act="add" data-l="edu">+ Add education</button>
   <h2>Projects</h2><div id="projects"></div><button data-act="add" data-l="projects">+ Add project</button>
   <h2>Skills</h2><textarea data-k="skills" rows="3" placeholder="Python, SQL, Project Management…"></textarea>
@@ -258,6 +260,10 @@ body.st #pvbtn{display:none!important}
   <label>Job description (optional – keyword match के लिए)</label><textarea id="jd" rows="5" aria-label="Job description (optional – keyword match के लिए)"></textarea>
   <div class="rowb"><button class="pri" data-act="ats">Check ATS score</button><button data-act="xray">🔍 ATS X-Ray + Date check</button><button data-act="scan">👁 6-second recruiter test</button></div>
   <div id="atsOut"></div><div id="xray"></div>
+  <h2>🛡 Authenticity & BGV check</h2>
+  <div class="note">Background verification में CV, LinkedIn और पुराने employer के record मिलाए जाते हैं। LinkedIn profile (या पुराने CV) का text paste करें — ProCV mismatch ढूँढेगा। (खाली छोड़ें तो सिर्फ़ दावों की जाँच और document checklist)</div>
+  <textarea id="li" rows="4" aria-label="LinkedIn profile text" placeholder="LinkedIn profile का Experience/Education text यहाँ paste करें"></textarea>
+  <div class="rowb"><button class="pri" data-act="auth">Check authenticity</button></div><div id="authOut"></div>
  </div>
 
  <div class="pane" id="t5">
@@ -351,7 +357,7 @@ let DB=loadDB(),S=norm(DB.list[DB.cur].data);DB.jobs=DB.jobs||[];
 const H={u:[],r:[],last:null};
 function snap(){const j=JSON.stringify(S);if(j===H.last)return;if(H.last!==null){H.u.push(H.last);if(H.u.length>60)H.u.shift();H.r=[]}H.last=j}
 function hist(dir){const from=dir<0?H.u:H.r,to=dir<0?H.r:H.u;if(!from.length)return toast(dir<0?'और undo नहीं':'और redo नहीं');to.push(H.last);H.last=from.pop();S=norm(JSON.parse(H.last));DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{}fill()}
-const save=()=>{snap();DB.list[DB.cur].data=S;try{localStorage.setItem('procv.db',JSON.stringify(DB))}catch{toast('Storage full – photo छोटा करें')}};
+const save=()=>{snap();DB.list[DB.cur].data=S;const sv=document.getElementById('saved');try{localStorage.setItem('procv.db',JSON.stringify(DB));if(sv){sv.textContent=innerWidth<600?'✓':'✓ Saved';sv.title='Saved on this device'}}catch{if(sv)sv.textContent='⚠ Not saved';toast('Storage full – photo छोटा करें')}};
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3500)}
 const skP=x=>{const m=String(x).match(/^(.*?)\s*[:|]\s*([1-5])\s*$/);return m?{n:m[1].trim(),l:+m[2]}:{n:String(x).trim(),l:0}};
 const sk=()=>csv(S.skills).map(x=>skP(x).n);
@@ -436,7 +442,7 @@ const TYPES={
 };
 $('#ctype').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
 const showTip=()=>$('#ctip').textContent='💡 '+TYPES[$('#ctype').value].tip;$('#ctype').onchange=showTip;showTip();
-function secUI(){$('#secList').innerHTML=S.order.map((k,i)=>`<div class="srow"><span>${esc(label(k))}</span><span><button data-act="mv" data-i="${i}" data-d="-1">▲</button> <button data-act="mv" data-i="${i}" data-d="1">▼</button> <button data-act="hid" data-sk="${k}">${S.hidden[k]?'🙈':'👁'}</button></span></div>`).join('')}
+function secUI(){$('#secList').innerHTML=S.order.map((k,i)=>`<div class="srow"><span>${esc(label(k))}</span><span><button data-act="mv" data-i="${i}" data-d="-1">▲</button> <button data-act="mv" data-i="${i}" data-d="1">▼</button> <button data-act="ren" data-sk="${k}" aria-label="Rename">✏</button> <button data-act="hid" data-sk="${k}">${S.hidden[k]?'🙈':'👁'}</button></span></div>`).join('')}
 
 /* ---------- card ---------- */
 function cardHTML(st){
@@ -857,6 +863,47 @@ function offlineParse(t){const L=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolea
  if(B.projects&&B.projects.length)j.projects=[{name:B.projects[0],link:'',desc:B.projects.slice(1).join('\n')}];
  return j}
 acts.offImport=()=>{const t=$('#cvpaste').value.trim();if(!t)return toast('पहले CV file चुनें या text paste करें');const j=offlineParse(t);const n=Object.keys(j).length;if(!n)return toast('कुछ पहचान नहीं पाया — AI import आज़माएँ');S=norm({...S,...j});fill();save();toast(`Basic import ✔ (${n} हिस्से) — experience ठीक से बाँटें और जाँचें`)};
+
+/* ---------- Authenticity & BGV check (research: resume/LinkedIn mismatch is a red flag in Indian BGV) ---------- */
+const normCo=x=>String(x||'').toLowerCase().replace(/\b(pvt|private|ltd|limited|llp|inc|co|company|corp|corporation|india|technologies|services|solutions)\b\.?/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function authCheck(){
+ const li=($('#li').value||'').trim(),L=li.toLowerCase(),Ln=normCo(li),out=[],sev=(c,m)=>out.push(`<div class="sev ${c}">${m}</div>`);
+ if(li){out.push('<h2>LinkedIn / दूसरे CV से मिलान</h2>');
+  S.exp.filter(e=>e.company||e.role).forEach(e=>{const co=normCo(e.company),n=esc(e.company||e.role);
+   if(co&&!Ln.includes(co))sev('h',`❌ <b>${n}</b>: company LinkedIn text में नहीं मिली — नाम एक जैसा लिखें`);else sev('g',`✅ <b>${n}</b>: company मिली`);
+   if(e.role&&!L.includes(e.role.toLowerCase()))sev('m',`⚠ <b>${n}</b>: job title "${esc(e.role)}" LinkedIn पर अलग है — BGV में designation मिलाया जाता है`);
+   [e.start,e.end].forEach(d=>{const y=String(d||'').match(/(?:19|20)\d{2}/);if(y&&!L.includes(y[0]))sev('m',`⚠ <b>${n}</b>: साल ${y[0]} LinkedIn पर नहीं मिला — dates मिलाएँ`)})});
+  S.edu.filter(e=>e.degree||e.school).forEach(e=>{const s=normCo(e.school);if(s&&!Ln.includes(s))sev('m',`⚠ Education "${esc(e.school)}" LinkedIn पर नहीं मिली`)});}
+ const txt=[S.summary,...S.exp.flatMap(e=>lines(e.bullets)),S.achievements].join('\n');
+ const sup=[...new Set((txt.match(/\b(best|world[- ]class|guru|ninja|rock ?star|unmatched|number one|no\.? ?1|never failed|always|100 ?%|expert in everything)\b/gi)||[]).map(x=>x.toLowerCase()))];
+ out.push('<h2>दावों की जाँच</h2>');
+ sup.length?sev('m',`⚠ बढ़ा-चढ़ाकर लगने वाले शब्द: <b>${esc(sup.join(', '))}</b> — सबूत न हो तो नरम करें`):sev('g','✅ कोई बढ़ा-चढ़ाकर दावा नहीं मिला');
+ const nums=S.exp.flatMap(e=>lines(e.bullets).filter(b=>/\d/.test(b)).map(b=>[e.company||e.role,b]));
+ nums.length&&sev('l',`ℹ ${nums.length} bullets में आँकड़े हैं — interview में इनका हिसाब/सबूत बताने को तैयार रहें`);
+ /\[[^\]]{1,25}\]/.test(allText())&&sev('h','❌ [X] placeholders बाकी हैं — असली आँकड़े भरें या line हटाएँ');
+ const items=[...S.exp.filter(e=>e.company).map(e=>`${esc(e.company)}: offer/appointment letter, relieving/experience letter, आख़िरी 3 payslips`),...S.edu.filter(e=>e.degree).map(e=>`${esc(e.degree)}: marksheets + degree/provisional certificate`),...lines(S.certs).map(c=>`${esc(c)}: certificate की copy / verification ID`)];
+ S.name&&items.unshift(`नाम "${esc(S.name)}" — PAN/Aadhaar/marksheet में बिल्कुल यही spelling हो`);
+ out.push('<h2>📁 BGV document checklist</h2><ul>'+items.map(x=>`<li>${x}</li>`).join('')+'</ul><div class="note">ProCV ये documents कहीं upload या save नहीं करता — यह सिर्फ़ आपकी तैयारी की सूची है।</div>');
+ $('#authOut').innerHTML=out.join('');
+}
+acts.auth=()=>authCheck();
+
+/* ---------- Phrase bank (generic, placeholders, never invented numbers) ---------- */
+const PB={'Leadership':['Led a team of [X] to deliver [project] [X] weeks ahead of schedule','Mentored [X] junior colleagues, [X] of whom were promoted','Managed day-to-day operations of [team/site] with [X] members','Set weekly goals and reviews, improving team output by [X]%','Resolved team conflicts and kept attrition below [X]%','Represented the team in [client/management] reviews'],
+'Cost & efficiency':['Reduced [cost/time] by [X]% by [action]','Saved ₹[X] lakh annually through [vendor negotiation/process change]','Automated [task], saving [X] hours per week','Cut wastage/rework by [X]% through [method]','Optimised [process], increasing throughput by [X]%','Delivered [project] within ₹[X] budget'],
+'Customer & sales':['Handled [X]+ customers per day with [X]% satisfaction','Achieved [X]% of sales target worth ₹[X] lakh','Converted [X]% of leads into paying customers','Retained [X] key accounts through regular follow-up','Resolved [X]+ complaints within [X] hours','Upsold [product/service], adding ₹[X] monthly revenue'],
+'Quality & safety':['Maintained [X]% quality/audit score for [period]','Ensured [X] safe man-hours with zero lost-time incidents','Reduced defects/rejections by [X]% using [RCA/5S/Kaizen]','Prepared and followed SOPs for [X] processes','Cleared [internal/external] audit with zero major findings','Conducted [X] safety trainings for [X] workers'],
+'Projects & delivery':['Planned and delivered [project] worth ₹[X] Cr','Coordinated [X] vendors/contractors to meet milestones','Tracked progress and reported weekly to [stakeholders]','Prepared estimates, BOQ and bills worth ₹[X] lakh','Completed [X] projects on time and within scope','Identified risks early and avoided ₹[X] delay cost'],
+'Data & reporting':['Prepared [daily/monthly] MIS reports for [X] stakeholders','Built [Excel/Power BI] dashboard tracking [X] KPIs','Analysed [data] to find [insight], leading to [decision]','Maintained records of [X] items with [X]% accuracy','Reduced reporting time from [X] days to [Y] hours','Cleaned and validated data, cutting errors by [X]%'],
+'Teamwork & communication':['Worked with [X] departments to deliver [result]','Trained [X] new joiners on [process/tool]','Presented [topic] to [management/clients]','Wrote clear documentation used by [X] team members','Handled communication in [Hindi/English/regional language] with [X] stakeholders','Organised [X] events/meetings with [X] participants'],
+'Fresher / student':['Completed [project] using [tools] as part of [course]','Ranked [X] in [competition/exam] among [X] participants','Interned at [company] for [X] months working on [task]','Led [club/event] with [X] members','Scored [X]% / [X] CGPA in [subject/degree]','Volunteered [X] hours with [organisation]']};
+function pbRender(){const q=($('#pbQ').value||'').toLowerCase();$('#pbList').innerHTML=Object.entries(PB).map(([c,a])=>{const f=a.filter(x=>!q||x.toLowerCase().includes(q)||c.toLowerCase().includes(q));return f.length?`<div class="note"><b>${esc(c)}</b></div>`+f.map(x=>`<div class="lrow"><span style="flex:1">${esc(x)}</span><button data-pb="${esc(x)}">+</button></div>`).join(''):''}).join('')||'<div class="note">कुछ नहीं मिला</div>'}
+$('#pbQ').addEventListener('input',pbRender);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;let i=+$('#bbT').value;if(!S.exp[i]){S.exp.push({role:S.title||'',company:''});i=S.exp.length-1}S.exp[i].bullets=lines(S.exp[i].bullets).concat(b.dataset.pb).join('\n');lists();save();render();toast('जोड़ा ✔ — [X] की जगह असली आँकड़े भरें')});
+pbRender();
+
+/* ---------- Section rename ---------- */
+acts.ren=b=>{const k=b.dataset.sk,n=prompt('Section का नया नाम',label(k));if(n==null)return;const v=n.trim().slice(0,40);if(k==='custom')S.customTitle=v;else{if(v)S.labels[k]=v;else delete S.labels[k]}save();render();lists()};
 
 /* ---------- Biodata language ---------- */
 const BIO_MAP=[['Date of Birth','जन्म तिथि'],['Time of Birth','जन्म समय'],['Place of Birth','जन्म स्थान'],['Height','ऊँचाई'],['Religion / Community','धर्म / समुदाय'],['Gotra','गोत्र'],['Rashi / Nakshatra','राशि / नक्षत्र'],['Manglik','मांगलिक'],['Education','शिक्षा'],['Occupation','व्यवसाय'],['Annual Income','वार्षिक आय'],["Father's Name",'पिता का नाम'],["Father's Occupation",'पिता का व्यवसाय'],["Mother's Name",'माता का नाम'],["Mother's Occupation",'माता का व्यवसाय'],['Brothers','भाई'],['Sisters','बहन'],['Family Type','परिवार का प्रकार'],['Native Place','मूल निवास'],['Address','पता'],['Contact Number','संपर्क नंबर'],['Email','ईमेल']];

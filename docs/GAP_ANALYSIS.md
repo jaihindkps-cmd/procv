@@ -1,5 +1,5 @@
 # ProCV gap analysis (living document — product-owner keeps it current)
-Status as of 2026-12-10 (v9). ✅ done · 🟡 partial · ❌ missing · 🔒 needs human
+Status as of 2026-12-12 (v11). See docs/RESEARCH-2026-12-12.md. ✅ done · 🟡 partial · ❌ missing · 🔒 needs human
 
 | Area | Status | Gap / note |
 |---|---|---|
@@ -18,3 +18,5 @@ Status as of 2026-12-10 (v9). ✅ done · 🟡 partial · ❌ missing · 🔒 ne
 | Cloud backup / sync across devices | ❌ | Only JSON backup files |
 | Voice input inside app | 🟡 | Uses the phone keyboard's mic; no in-app speech plugin |
 | Notifications for job follow-ups | ❌ | Needs @capacitor/local-notifications (🔒 dependency) |
+| Authenticity / BGV readiness (LinkedIn match, claims, document list) | ✅ | Text match only; no OCR of documents (by design, privacy) |
+| Pricing transparency (free download promise) | ✅ | docs/PRICING-POLICY.md binding |

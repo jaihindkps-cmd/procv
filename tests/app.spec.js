@@ -199,3 +199,48 @@ test('library: 10+ roles per industry and one-tap example CV', async ({ page }) 
   const s = await page.evaluate(() => ({ t: S.title, n: S.exp.length, cvs: Object.keys(DB.list).length, sum: S.summary }));
   expect(s.n).toBe(2); expect(s.cvs).toBe(2); expect(s.t).toMatch(/Nurse/i); expect(s.sum.length).toBeGreaterThan(30);
 });
+
+test('authenticity check: LinkedIn mismatch, exaggeration, BGV checklist', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => { acts.sample(); S.summary += ' World-class engineer.'; fill(); });
+  await page.click('[data-tab=t4]');
+  await page.fill('#li', 'Experience\nSoftware Engineer\nAcme Technologies Pvt Ltd\nJan 2021 - Present\nEducation\nVTU');
+  await page.click('[data-act=auth]');
+  const o = page.locator('#authOut');
+  await expect(o).toContainText('Beta Soft');      // second company missing from LinkedIn
+  await expect(o).toContainText('world-class');
+  await expect(o).toContainText('relieving');
+  await expect(o).toContainText('Acme Technologies');
+});
+
+test('phrase bank search adds a bullet; section rename', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => acts.sample());
+  await page.click('summary:has-text("Bullet builder")');
+  await page.fill('#pbQ', 'safety');
+  const n = await page.locator('#pbList [data-pb]').count();
+  expect(n).toBeGreaterThan(0);
+  await page.locator('#pbList [data-pb]').first().click();
+  expect(await page.evaluate(() => lines(S.exp[0].bullets).length)).toBe(4);
+  await page.click('[data-tab=t2]');
+  page.removeAllListeners('dialog'); page.on('dialog', d => d.accept('Career Highlights'));
+  await page.click('[data-act=ren][data-sk=achievements]');
+  await expect(page.locator('#sheet')).toContainText('Career Highlights');
+});
+
+test('saved indicator shows after an edit', async ({ page }) => {
+  await open(page);
+  await page.fill('[data-k=name]', 'Test User');
+  await expect(page.locator('#saved')).toContainText('✓');
+});
+
+test('mobile: header CV name stays readable and FAB does not cover last button', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  await page.fill('[data-k=name]', 'A');
+  expect(await page.evaluate(() => $('#cvsel').getBoundingClientRect().width)).toBeGreaterThan(70);
+  await page.click('[data-tab=t4]');
+  await page.evaluate(() => { const e = document.querySelector('.editor'); e.scrollTop = e.scrollHeight; window.scrollTo(0, document.body.scrollHeight); });
+  const overlap = await page.evaluate(() => { const b = $('[data-act=auth]').getBoundingClientRect(), f = $('#pvbtn').getBoundingClientRect(); return !(b.bottom < f.top || b.top > f.bottom || b.right < f.left || b.left > f.right); });
+  expect(overlap).toBe(false);
+});

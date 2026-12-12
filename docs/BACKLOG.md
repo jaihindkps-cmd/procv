@@ -28,3 +28,4 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 ## Added in v9 (done)
 - Profile completeness meter, STAR bullet builder (offline), writing checks (passive voice, repeated verbs, fillers), offline CV import, bug fix: offline cover letter crashed.
 - v10: one-tap Example CV per role (library), Android back: closes dialog → preview → tab → double-press exit.
+- v11 (research 2026-12-12): Authenticity & BGV check (LinkedIn match, exaggeration, BGV document list), phrase bank (48), section rename, visible autosave, pricing promise; QA fixes: mobile header CV name, FAB covering buttons.
