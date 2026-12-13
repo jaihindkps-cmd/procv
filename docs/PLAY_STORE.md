@@ -34,6 +34,11 @@ Actions → "Release AAB (Play Store)" → Run workflow → पूरा हो�
   • Cover letter, visiting cards (10 per A4), design studio for posts & banners
   • Import old CV (PDF/text), export PDF, Word, text, backup
   • Optional AI (your own Gemini/Claude key): improve bullets, tailor to job, interview prep
+  • ATS X-Ray: see exactly how hiring software reads your CV + timeline gap check
+  • Speak or type in Hindi/Hinglish → professional English CV
+  • Job tracker with tailored CV per job, match score and follow-up hints
+  • AI mock interview with score and better sample answers
+  • Marriage biodata maker (3 designs)
   • Private: your data stays on your phone. No login, no ads, no tracking.
 - Category: Business (या Productivity). Screenshots: फोन से 4–8 screenshots (Details, Library, Template, ATS score, Card)।
 

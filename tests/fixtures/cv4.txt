@@ -1,0 +1,31 @@
+Amit Singh
+amit.s@gmail.com
++91 7000012345
+Pune, Maharashtra
+
+Experience
+
+Tata Consultancy Services
+Jan 2020 - Present (5 years)
+Senior Software Engineer
+Pune, Maharashtra, India
+Designed microservices in Java and Spring Boot for a UK retail client.
+Reduced API latency by 40%.
+
+Wipro Technologies
+Jul 2017 - Dec 2019 (2 years 6 months)
+Software Engineer
+Developed REST APIs and unit tests.
+
+Education
+
+Vellore Institute of Technology
+Bachelor of Technology - BTech, Computer Science · (2013 - 2017)
+
+Top Skills
+Java
+Spring Boot
+Microservices
+
+Certifications
+AWS Certified Developer – Associate

@@ -1,0 +1,5 @@
+# ProCV threat model (security-reviewer keeps it current)
+**Trust boundary:** all CV data lives in the device's localStorage. No ProCV server stores user data.
+- **AI calls:** text the user chooses goes either (a) from the device to Gemini/Claude with the user's own key, or (b) to the ProCV Worker (`server/worker.js`), which forwards it to Gemini and keeps only per-device/IP daily counters (no content).
+- **Invariants (must never break):** 1) No analytics/tracking, no content leaves the device except on an explicit AI/feedback action. 2) All user text rendered via `esc()` (test: "user text is escaped"). 3) API keys never committed; proxy key only as a Worker secret. 4) Feedback opens GitHub in the browser; the app never sends CV data there.
+- **Risks:** XSS via imported CV/JSON (mitigated by esc + tests); API-key theft from a rooted device (user's own key; recommend proxy); proxy abuse (device + IP limits, spoofable device id); malicious PDF import (pdf.js in browser sandbox); prompt injection in imported CV text (AI output only fills fields, never executes).
