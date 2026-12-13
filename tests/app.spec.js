@@ -244,3 +244,155 @@ test('mobile: header CV name stays readable and FAB does not cover last button',
   const overlap = await page.evaluate(() => { const b = $('[data-act=auth]').getBoundingClientRect(), f = $('#pvbtn').getBoundingClientRect(); return !(b.bottom < f.top || b.top > f.bottom || b.right < f.left || b.left > f.right); });
   expect(overlap).toBe(false);
 });
+
+// ---------- Smart import: choosing a file fills everything automatically ----------
+const FX = f => path.resolve(__dirname, 'fixtures', f);
+async function importFx(page, f) {
+  await page.setInputFiles('#cvfile', FX(f));
+  await page.waitForFunction(() => document.querySelector('#impRep') && document.querySelector('#impRep').textContent.includes('Import'), null, { timeout: 15000 });
+  return page.evaluate(() => JSON.parse(JSON.stringify(S)));
+}
+
+test('single-column PDF: auto-fills name, contacts, 3 jobs, 3 education rows, personal details', async ({ page }) => {
+  const errors = await open(page);
+  const s = await importFx(page, 'cv1.pdf');
+  expect(s.name).toBe('Kshitij Verma');
+  expect(s.email).toBe('kshitij.verma@gmail.com');
+  expect(s.phone).toContain('98765');
+  expect(s.title).toBe('Senior Civil Engineer');
+  expect(s.exp.map(e => [e.role, e.company, e.start, e.end])).toEqual([
+    ['Project Manager', 'Welspun Enterprises Ltd', 'Jan 2022', 'Present'],
+    ['Senior Engineer', 'APCO Infratech Pvt Ltd', 'Jun 2018', 'Dec 2021'],
+    ['Site Engineer', 'Larsen & Toubro Limited', 'Jul 2015', 'May 2018']]);
+  expect(s.exp[0].bullets).toContain('ensuring 24x7 water supply'); // wrapped line joined, not lost
+  expect(s.edu.length).toBe(3);
+  expect(s.edu[0]).toMatchObject({ degree: 'B.Tech in Civil Engineering', year: '2011 – 2015' });
+  expect(s.edu[1]).toMatchObject({ degree: '12th', school: 'UP Board', score: '82%' });
+  expect(s.skills).toContain('Primavera P6');
+  expect(s.father).toBe('Ram Prakash Verma');
+  expect(s.dob).toBe('12/08/1993');
+  await expect(page.locator('#sheet')).toContainText('APCO Infratech');
+  await expect(page.locator('#impRep')).toContainText('Experience (3)');
+  expect(errors).toEqual([]);
+});
+
+test('two-column (sidebar) PDF is read column by column', async ({ page }) => {
+  const errors = await open(page);
+  const s = await importFx(page, 'cv2col.pdf');
+  expect(s.name).toBe('Neha Sharma');
+  expect(s.email).toBe('neha.design@gmail.com');
+  expect(s.skills).toContain('Figma');
+  expect(s.exp.map(e => [e.role, e.company, e.start, e.end])).toEqual([
+    ['Senior Graphic Designer', 'Pixel Studios Pvt Ltd', 'Apr 2021', 'Present'],
+    ['Graphic Designer', 'Brandwala Media', 'Jun 2019', 'Mar 2021']]);
+  expect(s.exp[0].bullets.split('\n').length).toBe(2);
+  expect(s.edu[0].school).toContain('University of Rajasthan');
+  expect(s.summary).toContain('D2C brands');
+  expect(errors).toEqual([]);
+});
+
+test('Word .docx (bullets + education table) is imported', async ({ page }) => {
+  const errors = await open(page);
+  const s = await importFx(page, 'cv3.docx');
+  expect(s.name).toBe('Rohit Yadav');
+  expect(s.email).toBe('rohit.yadav@gmail.com');
+  expect(s.exp.length).toBe(2);
+  expect(s.exp[0]).toMatchObject({ role: 'Maintenance Engineer', company: 'Maruti Suzuki India Ltd', start: 'May 2020', end: 'Present' });
+  expect(s.exp[0].bullets).toContain('downtime by 18%');
+  expect(s.edu.map(e => e.degree)).toEqual(['B.Tech Mechanical', '12th']);
+  expect(s.edu[0].score).toBe('74%');
+  expect(s.skills).toContain('SolidWorks');
+  expect(errors).toEqual([]);
+});
+
+test('text CVs in many styles (Naukri, LinkedIn, simple Hindi-belt) parse into separate jobs', async ({ page }) => {
+  await open(page);
+  for (const [f, jobs, name] of [['cv2.txt', 2, 'Priya Nair'], ['cv3.txt', 2, 'Ramesh Kumar'], ['cv4.txt', 2, 'Amit Singh'], ['cv5.txt', 2, 'Sneha Gupta']]) {
+    const s = await importFx(page, f);
+    expect(s.name, f).toBe(name);
+    expect(s.exp.length, f).toBe(jobs);
+    expect(s.exp.every(e => e.role && e.company && e.start), f).toBeTruthy();
+  }
+});
+
+test('importing over a filled CV keeps the old one (new CV + back button)', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => acts.sample());
+  const before = await page.evaluate(() => Object.keys(DB.list).length);
+  await importFx(page, 'cv2.txt');
+  expect(await page.evaluate(() => Object.keys(DB.list).length)).toBe(before + 1);
+  await page.click('[data-act=impBack]');
+  expect(await page.evaluate(() => S.name)).toBe('Rahul Sharma');
+  expect(await page.evaluate(() => Object.keys(DB.list).length)).toBe(before);
+});
+
+test('hard CV styles: dates-first, Hindi, fresher with internships/projects, no headings at all', async ({ page }) => {
+  await open(page);
+  const fs = require('fs');
+  const P = f => page.evaluate(t => CVImport.parseCV(t), fs.readFileSync(FX(f), 'utf8'));
+  let j = await P('hard-datesFirst.txt');
+  expect(j.exp.map(e => [e.role, e.company, e.start])).toEqual([['Senior Accountant', 'Sharma & Associates', 'Apr 2019'], ['Accounts Assistant', 'Gupta Traders', '2016']]);
+  j = await P('hard-hindi.txt');
+  expect(j.name).toBe('सुनीता देवी');
+  expect(j.exp[0]).toMatchObject({ role: 'Primary Teacher', company: 'Saraswati Shishu Mandir', end: 'Present' });
+  expect(j.edu.length).toBe(2);
+  j = await P('hard-fresher.txt');
+  expect(j.languages).toBeUndefined(); // "Languages: Java" inside skills is programming, not spoken languages
+  expect(j.skills).toContain('Flutter');
+  expect(j.exp[0]).toMatchObject({ role: 'Software Development Intern', company: 'Zoho Corporation' });
+  expect(j.projects.map(p => p.name)).toEqual(['Campus Food Ordering App', 'Chatbot for FAQs']);
+  expect(j.edu[0]).toMatchObject({ school: 'JNTU Hyderabad', score: '8.4 CGPA' });
+  j = await P('hard-noHead.txt');
+  expect(j.exp.map(e => [e.role, e.company, e.end])).toEqual([['Electrician', 'Tata Power', '2020'], ['Senior Electrician', 'Adani Electricity', 'Present']]);
+  expect(j.edu[0].degree).toContain('ITI');
+});
+
+test('round trip: ProCV ATS PDF re-imports with the same jobs and education', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => acts.sample());
+  const orig = await page.evaluate(() => JSON.parse(JSON.stringify(S)));
+  const res = await page.evaluate(async () => {
+    const d = await textPdf(); const blob = d.output('blob');
+    const r = await CVImport.extractText(new File([blob], 'x.pdf', { type: 'application/pdf' }), pdfLib);
+    return CVImport.parseCV(r.text);
+  });
+  expect(res.name).toBe(orig.name);
+  expect(res.email).toBe(orig.email);
+  expect(res.exp.length).toBe(orig.exp.length);
+  res.exp.forEach((e, i) => { expect(e.company).toBe(orig.exp[i].company); expect(e.role).toBe(orig.exp[i].role); });
+  expect(res.edu.length).toBe(orig.edu.filter(e => e.degree || e.school).length);
+  expect(errors).toEqual([]);
+});
+
+// OCR needs http(s) (web workers don't load from file://). The APK serves from https://localhost, so serve the same way here.
+test.describe('offline OCR (photo / scanned CV)', () => {
+  let server, base;
+  test.beforeAll(async () => {
+    const http = require('http'), fs = require('fs');
+    const root = path.resolve(__dirname, '..');
+    const T = { '.html': 'text/html', '.js': 'text/javascript', '.gz': 'application/gzip', '.json': 'application/json', '.jpg': 'image/jpeg', '.pdf': 'application/pdf', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+    server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok));
+    base = `http://127.0.0.1:${server.address().port}/index.html`;
+  });
+  test.afterAll(() => server && server.close());
+  for (const f of ['cv-photo.jpg', 'cv-scan.pdf']) {
+    test(`reads ${f} offline and fills the CV`, async ({ page }) => {
+      test.setTimeout(120000);
+      const errors = [];
+      page.on('pageerror', e => errors.push(String(e)));
+      await page.route(u => !String(u).startsWith('http://127.0.0.1'), r => r.abort()); // prove: no internet needed
+      await page.goto(base);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.setInputFiles('#cvfile', FX(f));
+      await page.waitForFunction(() => document.querySelector('#impRep').textContent.includes('✅'), null, { timeout: 110000 });
+      const s = await page.evaluate(() => JSON.parse(JSON.stringify(S)));
+      expect(s.name).toBe('Priya Nair');
+      expect(s.email).toBe('priya.nair@outlook.com');
+      expect(s.exp.length).toBe(2);
+      expect(s.exp[0].company).toContain('Infosys');
+      expect(errors).toEqual([]);
+    });
+  }
+});

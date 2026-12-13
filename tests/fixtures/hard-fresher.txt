@@ -1,0 +1,24 @@
+ANJALI RAO
+Computer Science Student
+anjali.rao@gmail.com | +91 9000011111 | Hyderabad | github.com/anjalirao
+
+EDUCATION
+B.Tech, Computer Science and Engineering — JNTU Hyderabad          2021 – 2025
+CGPA: 8.4
+
+INTERNSHIPS
+Software Development Intern, Zoho Corporation                    May 2024 – Jul 2024
+• Built an internal dashboard in React
+
+PROJECTS
+Campus Food Ordering App (Jun 2023 – Aug 2023)
+• Flutter app used by 400 students
+Chatbot for FAQs
+• Python + Rasa chatbot
+
+ACHIEVEMENTS
+• Winner, Smart India Hackathon 2023
+
+TECHNICAL SKILLS
+Languages: Java, Python, JavaScript
+Frameworks: React, Flutter

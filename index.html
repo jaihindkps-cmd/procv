@@ -42,7 +42,7 @@ details{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin:10
 .srow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--bd);border-radius:8px;padding:4px 8px;margin:4px 0}
 .note{font-size:12px;color:var(--mut);margin:4px 0}
 .bar{height:10px;background:#e8eaf3;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%}
-.chip{cursor:pointer;display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;font-size:12px;background:#e8f7ee;color:#166534}.chip.miss{background:#fdecec;color:#991b1b}
+.lrow button.sm{padding:1px 7px;font-size:12px;margin-left:auto}.chip{cursor:pointer;display:inline-block;padding:2px 8px;margin:2px;border-radius:99px;font-size:12px;background:#e8f7ee;color:#166534}.chip.miss{background:#fdecec;color:#991b1b}
 .chip.on{background:#4f46e5;color:#fff}.chip.add{background:#eef2ff;color:#3730a3}.lcard{border:1px solid var(--bd);border-radius:10px;padding:8px;margin:6px 0;background:#fafbff}.lrow{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed var(--bd);padding:5px 0;font-size:13px}.lrow button{flex:none;padding:2px 9px}
 .sev{padding:6px 8px;border-radius:8px;margin:4px 0;font-size:13px}.sev.h{background:#fdecec}.sev.m{background:#fff4e0}.sev.l{background:#eef2ff}
 .out{white-space:pre-wrap;background:#f6f7fb;border:1px solid var(--bd);border-radius:8px;padding:8px;margin-top:6px}
@@ -157,10 +157,12 @@ body.st #pvbtn{display:none!important}
   <div id="welcome" class="lcard" style="display:none;background:#eef2ff;border-color:#c7d2fe"><b>👋 ProCV में स्वागत है — 3 आसान कदम</b><div class="note">✅ 100% free: download, कोई watermark नहीं, कोई subscription नहीं, कोई ads नहीं। डेटा सिर्फ़ आपके फोन में।</div>
    <ol style="margin:6px 0 4px;padding-left:20px;font-size:13px"><li><b>📚 Library</b> में अपनी industry/role चुनें और skills, बुलेट जोड़ें</li><li>नीचे नाम, संपर्क और experience भरें (पुराना CV हो तो import करें)</li><li><b>ATS</b> में score देखें, कमियाँ सुधारें और <b>⬇ PDF</b> लें</li></ol>
    <div class="rowb"><button class="pri" data-act="goLib">Library खोलें</button><button data-act="sample">Sample देखें</button><button data-act="hideWelcome">छिपाएँ</button></div></div>
-  <details open><summary>📥 पुराना CV import (PDF / TXT / paste)</summary>
-   <input type="file" id="cvfile" aria-label="पुराना CV import (PDF / TXT)" accept=".pdf,.txt,.md" style="margin-top:6px">
+  <details open><summary>📥 पुराना CV डालें — सब अपने-आप भर जाएगा</summary>
+   <div class="note">PDF, Word (.docx), LinkedIn PDF, TXT या CV की फोटो / scan चुनें — नाम, संपर्क, सारी नौकरियाँ, पढ़ाई, skills अपने-आप भर जाएँगे। फोन से बाहर कुछ नहीं जाता, internet की ज़रूरत नहीं।</div>
+   <input type="file" id="cvfile" aria-label="पुराना CV import (PDF / Word / TXT)" accept=".pdf,.docx,.doc,.txt,.md,.rtf,.html,.htm,.json,image/*" style="margin-top:6px">
    <textarea id="cvpaste" rows="3" placeholder="या CV का text यहाँ paste करें"></textarea>
-   <div class="rowb"><button class="pri" data-act="aiImport">✨ Import & Improve with AI</button><button data-act="offImport">⚡ Offline import (बिना AI)</button><button data-act="sample">Sample भरें</button></div>
+   <div class="rowb"><button class="pri" data-act="offImport">⚡ Paste किया text भरें</button><button data-act="aiImport">✨ AI से जाँच कर भरें</button><button data-act="sample">Sample भरें</button></div>
+   <div id="impRep"></div>
   </details>
   <details><summary>🗣 हिंदी / Hinglish में बताइए — AI English CV बना देगा</summary>
    <div class="note">कीबोर्ड का 🎤 mic दबाकर बोल भी सकते हैं। जैसे: "मैं 5 साल से ड्राइवर हूँ, 2 साल Ola में, LMV licence है, Hindi-English आती है…"</div>
@@ -338,6 +340,7 @@ body.st #pvbtn{display:none!important}
 <div id="toast"></div>
 
 <script src="library.js"></script>
+<script src="importer.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -618,7 +621,7 @@ const acts={
  gFront(){if(G.sel>=0){gsnap();G.layers.push(G.layers.splice(G.sel,1)[0]);G.sel=G.layers.length-1;draw()}},
  gExport(b){run(b,async()=>{draw(false);const bl=await new Promise(r=>cv.toBlob(r,'image/png'));draw();await saveBlob('design_'+Date.now()+'.png',bl)})}
 };
-$('#jsonfile').onchange=async e=>{try{S=norm(JSON.parse(await e.target.files[0].text()));fill();save();$('#cvdlg').close();toast('Restore हो गया')}catch{toast('गलत file')}};
+$('#jsonfile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d||typeof d!=='object'||Array.isArray(d))throw 0;S=norm(d.data&&typeof d.data==='object'?d.data:d);fill();save();$('#cvdlg').close();toast('Restore हो गया')}catch{toast('गलत file')}};
 $('#prov').onchange=()=>{$('#model').value=$('#prov').value==='gemini'?'gemini-2.0-flash':'claude-haiku-5-5'};
 
 /* ---------- ATS checker (local) ---------- */
@@ -670,15 +673,15 @@ const cfg=()=>{try{return {...CFG0,...JSON.parse(localStorage.getItem(CK)||'{}')
 const modeUI=()=>{const m=$('#mode').value;$('#proxyBox').style.display=m==='proxy'?'block':'none';$('#keyBox').style.display=m==='proxy'?'none':'block'};
 $('#mode').onchange=modeUI;
 const devId=()=>{let d=localStorage.getItem('procv.dev');if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('procv.dev',d)}return d};
-async function ai(prompt){
- const cp=cfg();if(cp.mode==='proxy'){const url=cp.proxy||PROXY;if(!url){acts.settings();throw new Error('⚙ में Server URL डालें')}
+async function ai(prompt,img){
+ const cp=cfg();if(cp.mode==='proxy'){if(img)throw new Error('फोटो पढ़ने के लिए ⚙ में अपनी API key चाहिए');const url=cp.proxy||PROXY;if(!url){acts.settings();throw new Error('⚙ में Server URL डालें')}
   const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt,device:devId()})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j.text||''}
  const c=cfg();if(!c.key){acts.settings();throw new Error('पहले ⚙ में API key डालें')}
  if(c.provider==='gemini'){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:img?[{inline_data:{mime_type:img.mime,data:img.b64}},{text:prompt}]:[{text:prompt}]}]})});
   const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Gemini error');return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';}
- const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:2500,messages:[{role:'user',content:prompt}]})});
+ const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:2500,messages:[{role:'user',content:img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.b64}},{type:'text',text:prompt}]:prompt}]})});
  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Claude error');return j.content?.map(p=>p.text||'').join('')||'';
 }
 async function run(b,fn){if(b)b.disabled=true;try{await fn()}catch(e){toast(e.message||'Error')}finally{if(b)b.disabled=false}}
@@ -689,8 +692,10 @@ async function aiSummary(){S.summary=(await ai(`Write a 3-sentence professional 
 async function aiBul(i){const e=S.exp[i];e.bullets=lines(await ai(`Rewrite these resume bullets for "${e.role}" at "${e.company}". ${RULES} Keep numbers only if present. Return only bullets, one per line.\n\n${e.bullets}`)).join('\n');fill();save()}
 async function aiImport(){
  const txt=$('#cvpaste').value.trim();if(!txt)return toast('पहले CV file चुनें या text paste करें');
- const j=jparse(await ai(`Parse this CV and lightly improve the wording. ${RULES} Return ONLY JSON: {"name","title","email","phone","location","links":"comma separated","summary","skills":"comma separated","languages":"comma separated","certs":"one per line","achievements":"one per line","hobbies":"comma separated","exp":[{"role","company","loc","start","end","bullets":"one per line"}],"edu":[{"degree","school","year","score"}],"projects":[{"name","link","desc":"one per line"}]}\n\nCV:\n${txt.slice(0,12000)}`));
- ['exp','edu','projects'].forEach(k=>j[k]=Array.isArray(j[k])?j[k]:[]);S=norm({...S,...j});fill();save();toast('CV import हो गया ✔')}
+ const j=jparse(await ai(`Extract EVERY detail of this CV exactly as written (do not invent, do not drop any job, education entry or project; keep numbers as written; fix only obvious spelling). Dates like "Jan 2020" / "Present". Return ONLY JSON: {"name","title","email","phone","location","links":"comma separated","summary","skills":"comma separated","languages":"comma separated","certs":"one per line","achievements":"one per line","hobbies":"comma separated","exp":[{"role","company","loc","start","end","bullets":"one per line"}],"edu":[{"degree","school","year","score"}],"projects":[{"name","link","desc":"one per line"}],"dob","gender","marital","nationality","father","address","years":"total years of experience as a number if stated"}\n\nCV:\n${txt.slice(0,15000)}`));
+ const off=CVImport.parseCV(txt);const m={...off};
+ Object.entries(j).forEach(([k,v])=>{if(Array.isArray(v)?v.length:(v&&String(v).trim()))m[k]=Array.isArray(v)?v.map(o=>Object.fromEntries(Object.entries(o||{}).map(([a,b])=>[a,String(b??'')]))):String(v)});
+ applyImport(m,'AI')}
 async function aiTailor(){
  const jd=$('#jd').value.trim();if(!jd)return toast('ATS टैब में Job description डालें');
  const j=jparse(await ai(`Tailor this resume summary to the job description. ${RULES} Return ONLY JSON {"summary":"...","missing_skills_to_consider":["..."],"tips":["..."]}.\n\nResume: ${ctx()}\n\nJob description:\n${jd.slice(0,6000)}`));
@@ -709,11 +714,51 @@ function clLocal(){const c=S.cl,y=yrs(),skl=sk().slice(0,3).join(', '),e=S.exp[0
 async function clAI(){const c=S.cl;S.cl.text=(await ai(`Write a concise, genuine cover letter (170-220 words) for ${c.role||S.title} at ${c.company||'the company'}${c.manager?', addressed to '+c.manager:''}. ${RULES} Extra points to include: ${c.notes||'none'}. Job description: ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}\nReturn only the letter body from the greeting to the sign-off with the candidate name.`)).trim();fill();save()}
 
 /* ---------- CV file import ---------- */
-async function pdfText(file){
- if(!window.pdfjsLib){let base='lib/';try{await loadJs(base+'pdf.min.js')}catch{base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadJs(base+'pdf.min.js')}pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}
- const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';
- for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();t+=c.items.map(i=>i.str).join(' ')+'\n'}return t}
-$('#cvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{$('#cvpaste').value=/pdf$/i.test(f.name)?await pdfText(f):await f.text();toast('Text निकल गया — अब Import दबाएँ')}catch(x){toast(x.message)}};
+async function pdfLib(){if(!window.pdfjsLib){let base='lib/';try{await loadJs(base+'pdf.min.js')}catch{base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadJs(base+'pdf.min.js')}pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}return pdfjsLib}
+const isBlankCv=x=>!x.name&&!x.email&&!x.phone&&!(x.exp||[]).some(e=>e.role||e.company)&&!(x.edu||[]).some(e=>e.degree||e.school);
+let IMP=null;
+function applyImport(j,how){
+ const prev=DB.cur,keep={tpl:S.tpl,accent:S.accent,font:S.font,fs:S.fs,lh:S.lh,pad:S.pad,skillStyle:S.skillStyle,icons:S.icons};
+ if(!isBlankCv(S)){const id='cv'+Date.now();DB.list[id]={name:('Imported – '+(j.name||'CV')).slice(0,50),data:{}};DB.cur=id}
+ S=norm({...keep,...j});H.u=[];H.r=[];H.last=null;fill();save();IMP={prev:prev!==DB.cur?prev:null,how};impReport(j);
+ const r=CVImport.report(j);toast(`✔ ${r.found.length} हिस्से अपने-आप भरे${r.missing.length?` — ${r.missing.length} बाकी`:''}`)}
+function impReport(j){const r=CVImport.report(j);const el=$('#impRep');if(!el)return;
+ el.innerHTML=`<div class="lcard" style="background:#f0fdf4;border-color:#bbf7d0"><b>✅ Import हो गया${IMP&&IMP.how==='AI'?' (AI से जाँचा)':''}${IMP&&IMP.how==='ocr'?' (फोटो से पढ़ा — हर चीज़ एक बार जाँच लें)':''} — ${r.found.length} हिस्से भरे</b>
+ <div>${r.found.map(f=>`<span class="chip">✔ ${esc(f)}</span>`).join('')}</div>
+ ${r.missing.length?`<div class="note"><b>सिर्फ़ ये भरना बाकी:</b> ${r.missing.map(f=>`<span class="chip miss">${esc(f)}</span>`).join('')}</div>`:''}
+ ${r.warn.length?`<div class="note">⚠ जाँच लें: ${r.warn.map(esc).join(' · ')}</div>`:''}
+ ${(S.exp||[]).length?`<div class="note"><b>नौकरियाँ मिलीं:</b></div>${S.exp.map((e,i)=>`<div class="lrow" style="font-size:12.5px">${i+1}. ${esc(e.role||'—')} @ ${esc(e.company||'—')} <i>${esc([e.start,e.end].filter(Boolean).join(' – '))}</i> <button class="sm" data-act="impSwap" data-i="${i}" title="Job title और Company आपस में बदलें">⇄</button></div>`).join('')}`:''}
+ <div class="rowb">${IMP&&IMP.prev?'<button data-act="impBack">↩ पुराने CV पर वापस</button>':''}<button data-act="aiImport">✨ AI से दोबारा जाँचें</button><button data-act="impClose">ठीक है</button></div></div>`}
+acts.impSwap=b=>{const e=S.exp[+b.dataset.i];[e.role,e.company]=[e.company,e.role];fill();save();impReport(S)};
+acts.impBack=()=>{if(IMP&&IMP.prev&&DB.list[IMP.prev]){delete DB.list[DB.cur];DB.cur=IMP.prev;S=norm(DB.list[DB.cur].data);H.u=[];H.r=[];H.last=null;fill();save();$('#impRep').innerHTML='';toast('पुराना CV वापस')}};
+acts.impClose=()=>{$('#impRep').innerHTML=''};
+async function importFile(f){
+ if(f.size>15e6)return toast('File बहुत बड़ी है (15 MB तक)');
+ toast('CV पढ़ रहे हैं…');
+ const r=await CVImport.extractText(f,pdfLib);
+ if(r.kind==='json'){const d=r.json&&r.json.data?r.json.data:r.json;if(!d||typeof d!=='object')return toast('गलत file');return applyImport(d,'backup')}
+ if(r.kind==='image')return imageImport(f);
+ const t=(r.text||'').trim();
+ if(t.replace(/\s/g,'').length<40)return r.kind==='pdf'?scanPdf(f):toast('इस file में पढ़ने लायक text नहीं मिला');
+ $('#cvpaste').value=t;
+ const j=CVImport.parseCV(t);if(Object.keys(j).length<2)return toast('CV पहचान नहीं पाया — ✨ AI से जाँच कर भरें दबाएँ');
+ applyImport(j,'offline')}
+const absUrl=u=>new URL(u,location.href).href;
+async function ocr(srcs){ // 100% offline OCR (tesseract.js, bundled) — the image never leaves the phone
+ await loadJs('lib/ocr/tesseract.min.js');
+ const w=await Tesseract.createWorker('eng',1,{workerPath:absUrl('lib/ocr/worker.min.js'),corePath:absUrl('lib/ocr/'),langPath:absUrl('lib/ocr/'),gzip:true,logger:m=>{if(m.status==='recognizing text'&&m.progress)$('#impRep').innerHTML=`<div class="lcard">📷 फोटो से text पढ़ रहे हैं… ${Math.round(m.progress*100)}%</div>`}});
+ try{let t='';for(const s of srcs){const {data}=await w.recognize(s);t+=data.text+'\n'}return t}finally{await w.terminate()}}
+async function ocrImport(srcs){
+ $('#impRep').innerHTML='<div class="lcard">📷 फोटो से text पढ़ रहे हैं… (पहली बार 10–30 सेकंड)</div>';
+ let t='';try{t=(await ocr(srcs)).trim()}catch(e){return scanHelp()}
+ if(t.replace(/\s/g,'').length<40){$('#impRep').innerHTML='';return toast('फोटो साफ़ नहीं है — सीधी, रोशनी में खींची फोटो डालें')}
+ $('#cvpaste').value=t;const j=CVImport.parseCV(t);applyImport(j,'ocr')}
+async function scanPdf(f){const lib=await pdfLib();const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;const cs=[];
+ for(let p=1;p<=Math.min(pdf.numPages,4);p++){const pg=await pdf.getPage(p);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;cs.push(c)}
+ return ocrImport(cs)}
+function scanHelp(){$('#impRep').innerHTML=`<div class="lcard" style="background:#fff7ed;border-color:#fed7aa"><b>यह PDF scan/फोटो वाली है (अंदर text नहीं है)</b><div class="note">${cfg().key?'नीचे बटन से AI इसे पढ़ सकता है।':'⚙ में अपनी free Gemini API key डालें तो AI इसे पढ़ लेगा।'} या Google Lens / Google Drive से "text copy" करके ऊपर box में paste करें और "⚡ Paste किया text भरें" दबाएँ।</div></div>`}
+async function imageImport(f){return ocrImport([f])}
+$('#cvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await importFile(f)}catch(x){toast(x.message||'File नहीं पढ़ पाए')}finally{e.target.value=''}};
 
 /* ---------- Design Studio (canvas) ---------- */
 const cv=$('#gc'),gx=cv.getContext('2d');
@@ -850,19 +895,8 @@ $('#verbs').innerHTML=[...VERBS].map(v=>`<option value="${cap(v)}">`).join('');
 acts.bbAdd=()=>{const t=bbText();if(!t)return toast('Verb और task भरें');let i=+$('#bbT').value;if(!S.exp[i]){S.exp.push({role:S.title||'',company:''});i=S.exp.length-1}S.exp[i].bullets=lines(S.exp[i].bullets).concat(t).join('\n');['#bbV','#bbW','#bbH','#bbR'].forEach(x=>$(x).value='');$('#bbP').textContent='…';lists();save();render();toast('Bullet जुड़ा ✔')};
 
 /* ---------- Offline import (no AI) ---------- */
-function offlineParse(t){const L=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),j={};
- const em=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(em)j.email=em[0];const ph=t.match(/\+?\d[\d\s-]{8,}\d/);if(ph)j.phone=ph[0].trim();
- const ln=t.match(/(?:https?:\/\/)?(?:www\.)?(?:linkedin\.com|github\.com|behance\.net)\/[^\s,|]+/gi);if(ln)j.links=[...new Set(ln)].join(', ');
- const nm=L.find(l=>!/[@\d]|http|linkedin|resume|curriculum/i.test(l)&&l.split(/\s+/).length<=5);if(nm)j.name=nm;
- const H={summary:/^(professional summary|summary|profile|about( me)?|career objective|objective)\s*:?$/i,skills:/^(key skills|technical skills|skills|core competencies|top skills)\s*:?$/i,exp:/^(work experience|professional experience|experience|employment( history)?|work history)\s*:?$/i,edu:/^(education|academic( details)?|qualifications?)\s*:?$/i,certs:/^(certifications?|licen[cs]es?( & certifications)?|courses)\s*:?$/i,languages:/^languages?( known)?\s*:?$/i,projects:/^(projects?|academic projects)\s*:?$/i};
- let cur=null;const B={};L.forEach(l=>{const h=Object.keys(H).find(k=>H[k].test(l));if(h){cur=h;B[h]=[];return}if(cur)B[cur].push(l.replace(/^[•\-*▪●]\s*/,''))});
- if(B.summary)j.summary=B.summary.join(' ');if(B.skills)j.skills=B.skills.join(',').split(/[,•|·]/).map(x=>x.trim()).filter(Boolean).join(', ');
- if(B.certs)j.certs=B.certs.join('\n');if(B.languages)j.languages=B.languages.join(', ');
- if(B.exp&&B.exp.length)j.exp=[{role:B.exp[0],company:B.exp[1]||'',bullets:B.exp.slice(2).join('\n')}];
- if(B.edu&&B.edu.length)j.edu=[{degree:B.edu[0],school:B.edu[1]||'',year:(B.edu.join(' ').match(/(?:19|20)\d{2}/g)||['']).pop()}];
- if(B.projects&&B.projects.length)j.projects=[{name:B.projects[0],link:'',desc:B.projects.slice(1).join('\n')}];
- return j}
-acts.offImport=()=>{const t=$('#cvpaste').value.trim();if(!t)return toast('पहले CV file चुनें या text paste करें');const j=offlineParse(t);const n=Object.keys(j).length;if(!n)return toast('कुछ पहचान नहीं पाया — AI import आज़माएँ');S=norm({...S,...j});fill();save();toast(`Basic import ✔ (${n} हिस्से) — experience ठीक से बाँटें और जाँचें`)};
+const offlineParse=t=>CVImport.parseCV(t);
+acts.offImport=()=>{const t=$('#cvpaste').value.trim();if(!t)return toast('पहले CV file चुनें या text paste करें');const j=offlineParse(t);if(Object.keys(j).length<2)return toast('कुछ पहचान नहीं पाया — AI import आज़माएँ');applyImport(j,'offline')};
 
 /* ---------- Authenticity & BGV check (research: resume/LinkedIn mismatch is a red flag in Indian BGV) ---------- */
 const normCo=x=>String(x||'').toLowerCase().replace(/\b(pvt|private|ltd|limited|llp|inc|co|company|corp|corporation|india|technologies|services|solutions)\b\.?/g,'').replace(/[^a-z0-9]+/g,' ').trim();

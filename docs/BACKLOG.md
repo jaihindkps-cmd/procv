@@ -29,3 +29,13 @@ Each item: problem → acceptance criteria (observable, mapped to a test in test
 - Profile completeness meter, STAR bullet builder (offline), writing checks (passive voice, repeated verbs, fillers), offline CV import, bug fix: offline cover letter crashed.
 - v10: one-tap Example CV per role (library), Android back: closes dialog → preview → tab → double-press exit.
 - v11 (research 2026-12-12): Authenticity & BGV check (LinkedIn match, exaggeration, BGV document list), phrase bank (48), section rename, visible autosave, pricing promise; QA fixes: mobile header CV name, FAB covering buttons.
+
+## 2026-12-13 — Smart CV import (done in this PR)
+- [x] Choosing a file now imports automatically (no extra button) into a NEW CV when the current one has data (↩ back button).
+- [x] `importer.js`: PDF line/column reconstruction (two-column sidebar CVs), DOCX (built-in unzip, tables, text boxes), RTF, HTML, ProCV JSON, TXT.
+- [x] Multiple jobs / education / projects, dates (Jan 2020, 03/2020, 2019 to Present, since 2020), durations stripped, role vs company detection, location, CGPA/%/division, personal details (DOB, father, address, marital, nationality), Hindi headings, CVs with no headings.
+- [x] Offline OCR for photo / scanned CVs (tesseract.js 5.1.1, Apache-2.0, bundled in lib/ocr, ~11 MB) — **dependency addition, needs-human review**.
+- [x] Import report: what was filled, what is still missing, per-job ⇄ swap, AI re-check (faithful extraction, merged with offline result).
+- [ ] Hindi OCR language pack (hin.traineddata, +~2–10 MB) — decide size vs need.
+- [ ] Photo extraction from PDF/DOCX CVs (put the candidate's photo in automatically).
+- [ ] Old binary .doc (Word 97) — ask user to save as .docx/PDF for now.
