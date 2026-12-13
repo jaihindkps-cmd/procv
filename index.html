@@ -746,7 +746,7 @@ async function importFile(f){
 const absUrl=u=>new URL(u,location.href).href;
 async function ocr(srcs){ // 100% offline OCR (tesseract.js, bundled) — the image never leaves the phone
  await loadJs('lib/ocr/tesseract.min.js');
- const w=await Tesseract.createWorker('eng',1,{workerPath:absUrl('lib/ocr/worker.min.js'),corePath:absUrl('lib/ocr/'),langPath:absUrl('lib/ocr/'),gzip:true,logger:m=>{if(m.status==='recognizing text'&&m.progress)$('#impRep').innerHTML=`<div class="lcard">📷 फोटो से text पढ़ रहे हैं… ${Math.round(m.progress*100)}%</div>`}});
+ const w=await Tesseract.createWorker('eng',1,{workerPath:absUrl('lib/ocr/worker.min.js'),corePath:absUrl('lib/ocr/'),langPath:absUrl('lib/ocr/'),gzip:false,logger:m=>{if(m.status==='recognizing text'&&m.progress)$('#impRep').innerHTML=`<div class="lcard">📷 फोटो से text पढ़ रहे हैं… ${Math.round(m.progress*100)}%</div>`}});
  try{let t='';for(const s of srcs){const {data}=await w.recognize(s);t+=data.text+'\n'}return t}finally{await w.terminate()}}
 async function ocrImport(srcs){
  $('#impRep').innerHTML='<div class="lcard">📷 फोटो से text पढ़ रहे हैं… (पहली बार 10–30 सेकंड)</div>';
