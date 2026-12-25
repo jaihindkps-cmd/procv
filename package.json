@@ -1,0 +1,14 @@
+{
+  "name": "procv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProCV – ATS resume, cover letter, biodata, cards & design studio (PWA + Capacitor APK)",
+  "scripts": {
+    "pretest": "playwright install chromium",
+    "test": "playwright test",
+    "quality": "npm test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

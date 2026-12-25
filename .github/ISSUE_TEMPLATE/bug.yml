@@ -1,0 +1,11 @@
+name: 🐞 Bug / समस्या
+description: कुछ ठीक से काम नहीं कर रहा (Something does not work)
+labels: [feedback, bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "क्या हुआ? क्या होना चाहिए था? / What happened, what did you expect?", description: "Steps + screenshot help. Do not paste personal data." }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: "Phone / browser & app version (⋯ menu)" }

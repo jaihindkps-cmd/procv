@@ -1,0 +1,14 @@
+name: 💡 Feature idea / सुझाव
+description: ProCV में क्या जुड़ना चाहिए? (What should ProCV add?)
+labels: [feedback, feature]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "आपको क्या चाहिए? / What do you need?", description: "Do not paste personal data (phone, address, CV text)." }
+    validations: { required: true }
+  - type: dropdown
+    id: who
+    attributes: { label: "आप कौन हैं? / Who are you?", options: [Fresher/Student, Experienced professional, Skilled worker (ITI/driver/etc.), Teacher, Healthcare, Govt job seeker, HR/Recruiter, Other] }
+  - type: dropdown
+    id: area
+    attributes: { label: Area, options: [CV templates/design, ATS score/X-Ray, Library (industries/roles), AI tools, Job tracker, Cover letter, Biodata, Visiting card, Studio, PDF/export, Language, Other] }
