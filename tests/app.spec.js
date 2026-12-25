@@ -3,12 +3,14 @@ const { test, expect } = require('@playwright/test');
 const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
 
-async function open(page, { lang } = {}) {
+// consent: false दें तो पहली बार वाला Terms पन्ना दिखेगा; बाकी test उसे पहले से स्वीकार मानते हैं
+async function open(page, { lang, consent = true } = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('dialog', d => d.accept());
   await page.goto(URL);
   await page.evaluate(l => { localStorage.clear(); if (l) localStorage.setItem('procv.lang', l); }, lang);
+  if (consent) await page.evaluate(() => localStorage.setItem('shail_consent_v1', JSON.stringify({ terms: { name: 'Test User', time: 'x', version: ShailConsent.VERSION } })));
   await page.reload();
   return errors;
 }
@@ -395,4 +397,56 @@ test.describe('offline OCR (photo / scanned CV)', () => {
       expect(errors).toEqual([]);
     });
   }
+});
+
+// ---------- Terms पहली बार ----------
+test('first launch: Terms before anything; decline blocks, accept opens and is remembered', async ({ page }) => {
+  const errors = await open(page, { consent: false });
+  await expect(page.locator('#sc_b')).toBeVisible();
+  await page.click('#sc_no');
+  await expect(page.locator('text=Review Terms')).toBeVisible();
+  await page.click('text=Review Terms');
+  await page.evaluate(() => { const b = document.querySelector('#sc_b'); b.scrollTop = b.scrollHeight; });
+  await expect(page.locator('#sc_c')).toBeEnabled();
+  await page.click('#sc_ok'); await expect(page.locator('#sc_b')).toBeVisible();       // बिना नाम/टिक आगे नहीं
+  await page.fill('#sc_n', 'Test User'); await page.check('#sc_c'); await page.click('#sc_ok');
+  await expect(page.locator('#sc_b')).toHaveCount(0);
+  await page.reload(); await page.waitForTimeout(200);
+  await expect(page.locator('#sc_b')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+// ---------- import: गलत/कठिन files ----------
+test('import negatives: empty file, password PDF, corrupt PDF/DOCX give a clear message and keep the CV', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => acts.sample());
+  const fs = require('fs');
+  const bad = [['empty.txt', 'text/plain', Buffer.from('')], ['blank.txt', 'text/plain', Buffer.from('  \n \n')],
+    ['locked.pdf', 'application/pdf', fs.readFileSync(FX('locked.pdf'))], ['broken.pdf', 'application/pdf', Buffer.from('%PDF-1.4 not really')],
+    ['broken.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', Buffer.from('PK nope')]];
+  for (const [name, mimeType, buffer] of bad) {
+    await page.evaluate(() => { document.querySelector('#toast').textContent = ''; });
+    await page.setInputFiles('#cvfile', { name, mimeType, buffer });
+    await page.waitForFunction(() => document.querySelector('#toast').textContent && !/पढ़ रहे|Reading|…$/.test(document.querySelector('#toast').textContent), null, { timeout: 8000 });
+    const msg = await page.locator('#toast').textContent();
+    console.log('   ', name, '->', msg);
+    if (name === 'locked.pdf') expect(msg).toContain('password से बंद');
+    if (name === 'broken.pdf') expect(msg).toContain('खराब');
+    expect(await page.evaluate(() => S.name), name).toBe('Rahul Sharma');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('long CV: 20 years, 9 jobs and a very long name', async ({ page }) => {
+  const errors = await open(page);
+  const name = 'Venkata Satyanarayana Subrahmanyam Raghavendra Chakravarthy';
+  let t = name + '\nChief Project Manager\nlong.name@example.com | 9876500000 | Hyderabad\n\nWORK EXPERIENCE\n';
+  for (let i = 0; i < 9; i++) t += `Project Manager ${i + 1} | Example Infra ${i + 1} Pvt Ltd | Jan ${2006 + 2 * i} - ${i === 8 ? 'Present' : 'Dec ' + (2007 + 2 * i)}\n• Delivered package ${i + 1} on time\n`;
+  t += '\nEDUCATION\nB.Tech Civil | Example University | 2005 | 70%\n\nSKILLS\nPlanning, Billing\n';
+  await page.setInputFiles('#cvfile', { name: 'long.txt', mimeType: 'text/plain', buffer: Buffer.from(t) });
+  await page.waitForFunction(() => document.querySelector('#impRep') && document.querySelector('#impRep').textContent.includes('Import'));
+  const s = await page.evaluate(() => JSON.parse(JSON.stringify(S)));
+  expect(s.name).toBe(name); expect(s.exp.length).toBe(9); expect(s.exp[8].end).toBe('Present');
+  expect(await page.evaluate(() => { const h = document.querySelector('#sheet'); return h.scrollWidth <= h.clientWidth + 1; })).toBeTruthy();
+  expect(errors).toEqual([]);
 });

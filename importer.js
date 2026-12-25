@@ -351,9 +351,10 @@
     const notName = t => isContact(t) || /\d/.test(t) || /^(resume|curriculum\s*vitae|cv|bio\s*-?\s*data|biodata)$/i.test(t.replace(/[^a-z ]/gi, '').trim()) || ((h => h && !h.startsWith('other:'))(headingOf(t)));
     for (const l of H) {
       let t = l.t.replace(/^(name|नाम)\s*[:\-–]\s*/i, '').replace(/\s{2,}.*$/, '').trim();
-      if (!t || notName(t) || t.length > 40) continue;
+      const top = l === H[0];                 // सबसे ऊपर की पंक्ति में लंबे (दक्षिण भारतीय आदि) नाम भी मानें
+      if (!t || notName(t) || t.length > (top ? 64 : 40)) continue;
       const w = t.split(/\s+/);
-      if (w.length < 1 || w.length > 5 || !/^[\p{L}\p{M} .'-]+$/u.test(t) || ROLE.test(t) && w.length > 2) continue;
+      if (w.length < 1 || w.length > (top ? 6 : 5) || !/^[\p{L}\p{M} .'-]+$/u.test(t) || ROLE.test(t) && w.length > 2) continue;
       j.name = /^[\p{Lu} .'-]+$/u.test(t) && t.length > 3 ? t.toLowerCase().replace(/(^|[\s.'-])\p{L}/gu, c => c.toUpperCase()) : t;
       break;
     }
@@ -540,7 +541,10 @@
   }
   async function extractText(file, loadPdf) {
     const name = (file.name || '').toLowerCase(), type = file.type || '';
-    if (/\.pdf$/.test(name) || type === 'application/pdf') { const lib = await loadPdf(); const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise; return { kind: 'pdf', text: await pdfLines(pdf), pages: pdf.numPages }; }
+    if (/\.pdf$/.test(name) || type === 'application/pdf') { const lib = await loadPdf(); const pdf = await lib.getDocument({ data: await file.arrayBuffer() }).promise.catch(e => {
+      if (e && e.name === 'PasswordException') throw new Error('यह PDF password से बंद है। Password हटाकर (खोलें → Print → Save as PDF) फिर चुनें');
+      throw new Error('यह PDF खराब या अधूरी है। दूसरी file चुनें');
+    }); return { kind: 'pdf', text: await pdfLines(pdf), pages: pdf.numPages }; }
     if (/\.docx$/.test(name) || /officedocument\.wordprocessingml/.test(type)) return { kind: 'docx', text: await docxText(await file.arrayBuffer()) };
     if (/\.doc$/.test(name) || type === 'application/msword') {
       // ProCV's own Word export is HTML inside .doc; real old binary .doc can't be read offline

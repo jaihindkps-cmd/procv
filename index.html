@@ -138,6 +138,7 @@ body.st #pvbtn{display:none!important}
  #scalerBox,#lbox,#bbox{width:auto!important;height:auto!important}#scaler,#lscaler,#bscaler{transform:none!important}.sheet{box-shadow:none}
  body.pc .preview>*{display:none!important}body.pc #cardPrint{display:grid!important;grid-template-columns:90mm 90mm;justify-content:center;padding-top:10mm}body.pc .card{box-shadow:none;outline:.1mm dashed #bbb}
 }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body data-view="cv">
 <header>
  <h1>📄 ProCV</h1>
@@ -1025,4 +1026,4 @@ if(native()&&Capacitor.Plugins&&Capacitor.Plugins.App){Capacitor.Plugins.App.add
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!native())navigator.serviceWorker.register('sw.js').catch(()=>{});
 fill();H.last=JSON.stringify(S);
 </script>
-<script src="i18n.js"></script></body></html>
+<script src="i18n.js"></script><script src="consent_gate.js"></script><script src="consent_boot.js"></script></body></html>
