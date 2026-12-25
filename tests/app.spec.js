@@ -366,6 +366,35 @@ test('round trip: ProCV ATS PDF re-imports with the same jobs and education', as
   expect(errors).toEqual([]);
 });
 
+test('Word export is a real .docx: re-imports with the same jobs, Hindi and odd characters stay', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => { acts.sample(); S.exp[0].bullets += '\nउत्तर प्रदेश जल निगम के साथ काम <b>&amp; "R&D"\u0007'; save(); });
+  const { orig, res, text, head } = await page.evaluate(async () => {
+    const bytes = docxBytes();
+    const r = await CVImport.extractText(new File([bytes], 'x.docx'), pdfLib);
+    return { orig: JSON.parse(JSON.stringify(S)), res: CVImport.parseCV(r.text), text: r.text, head: [...bytes.slice(0, 4)] };
+  });
+  expect(head).toEqual([0x50, 0x4b, 3, 4]);
+  expect(res.name).toBe(orig.name);
+  expect(res.email).toBe(orig.email);
+  expect(res.exp.map(e => [e.role, e.company])).toEqual(orig.exp.map(e => [e.role, e.company]));
+  expect(res.edu.length).toBe(1);
+  expect(text).toContain('उत्तर प्रदेश जल निगम के साथ काम <b>&amp; "R&D"');
+  // hidden sections stay out; an empty CV still gives a file that opens
+  const other = await page.evaluate(async () => { const t = async () => (await CVImport.extractText(new File([docxBytes()], 'x.docx'), pdfLib)).text; S.hidden.skills = true; const a = await t(); S = norm({}); return [a, await t()]; });
+  expect(other[0]).not.toContain('Team Leadership');
+  expect(other[1]).toContain('Your Name');
+  expect(errors).toEqual([]);
+});
+
+test('every script the page loads is also packed into the APK and the offline cache', () => {
+  const fs = require('fs'), root = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const need = [...read('index.html').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+  expect(need.length).toBeGreaterThan(5);
+  for (const f of ['main', 'release']) for (const n of need.filter(n => !n.startsWith('lib/'))) expect(read(`.github/workflows/${f}.yml`).match(/cp index\.html .*/)[0].split(' '), `${f}.yml`).toContain(n);
+  for (const n of need.filter(n => !n.startsWith('lib/'))) expect(read('sw.js')).toContain(`'${n}'`);
+});
+
 // OCR needs http(s) (web workers don't load from file://). The APK serves from https://localhost, so serve the same way here.
 test.describe('offline OCR (photo / scanned CV)', () => {
   let server, base;
