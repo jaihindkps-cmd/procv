@@ -71,7 +71,12 @@
   const UNI = /\b[A-Z]{2,5}U\b|\b(university|universit|college|institute|institution|school|academy|iit|nit|iiit|iim|bits|board|cbse|icse|vidyalaya|vidyapeeth|vidyapith|mahavidyalaya|vishwavidyalaya|polytechnic|campus|kendriya|navodaya|aktu|uptu|ignou|du\b|jnu|amu|bhu|ssc board|hsc board|state board|up board|विश्वविद्यालय|महाविद्यालय|विद्यालय)/i;
   const DEG_I = /\b(b\.?\s?tech|m\.?\s?tech|b\.?\s?sc|m\.?\s?sc|b\.?\s?com|m\.?\s?com|bca|mca|bba|mba|pgdm|pgdca|pgd|ph\.?\s?d|diploma|polytechnic|iti|b\.?\s?arch|m\.?\s?arch|b\.?\s?pharm|m\.?\s?pharm|d\.?\s?pharm|llb|llm|mbbs|bds|md|ms\b|b\.?\s?ed|m\.?\s?ed|b\.?\s?des|m\.?\s?des|bams|bhms|gnm|anm|b\.?\s?voc|10th|12th|xth|xiith|ssc|hsc|ssli?c|intermediate|matriculation|matric|high\s*school|higher\s*secondary|senior\s*secondary|secondary|graduation|post\s*graduation|graduate|bachelor|bachelors|master|masters|doctorate|associate\s*degree|class\s*(?:x|xii|10|12)|std\.?\s*(?:x|xii|10|12)|hindi medium|हाईस्कूल|इंटरमीडिएट|स्नातक|परास्नातक)\b/i;
   const DEG_C = /(?:^|[\s(,|])(B\.?\s?E\.?|M\.?\s?E\.?|B\.?\s?A\.?|M\.?\s?A\.?|CA|CS|CMA|ICWA|X|XII|BE|ME|BA|MA)(?=$|[\s),|–:-])/;
-  const isDeg = t => DEG_I.test(t) || DEG_C.test(t);
+  // JS का \b देवनागरी नहीं समझता, इसलिए हिन्दी शब्द अलग regex में
+  const DEG_H = /हाई ?स्कूल|इंटर(?:मीडिएट)?(?=$|[\s,(])|स्नातक|परास्नातक|आई\.?टी\.?आई|डिप्लोमा|(?:^|\s)(?:बी|एम)\.? ?(?:ए|एससी|कॉम|टेक|एड)\.?(?=$|[\s,(])|दसवीं|बारहवीं|1[02]वीं|मैट्रिक/;
+  const UNI_H = /विश्वविद्यालय|विद्यालय|विद्यापीठ|बोर्ड|कॉलेज|संस्थान|राजकीय/;
+  const COMP_H = /लिमिटेड|कंपनी|कम्पनी|बैंक|अस्पताल|इंडस्ट्री|इलेक्ट्रिकल्स|ट्रेडर्स|विभाग|निगम|विद्यालय|स्कूल/;
+  const isDeg = t => DEG_I.test(t) || DEG_C.test(t) || DEG_H.test(t);
+  const isUni = t => UNI.test(t) || UNI_H.test(t);
   const UNI_STRONG = /\b(university|universit|college|institute|institution|academy|iit|nit|iiit|iim|bits|vidyalaya|vidyapeeth|vidyapith|mahavidyalaya|vishwavidyalaya|campus|kendriya|navodaya|aktu|uptu|ignou|public school|convent|विश्वविद्यालय|महाविद्यालय|विद्यालय)/i;
   const BUL = /^\s*(?:[•●▪■◦○·*➢➤►▶✓✔✗→⇒❖⁃▸‣◆◇□☐❑-]|[-]|\d{1,2}[.)](?=\s)|[a-z][.)](?=\s))\s*/;
   const titleish = t => { const w = t.split(/\s+/).filter(x => /\p{L}/u.test(x)); if (!w.length || w.length > 10) return false; const up = w.filter(x => /^[\p{Lu}\d(&]/u.test(x) || /^(of|and|in|at|the|for|&|to|de|da|ka|ki)$/i.test(x)).length; return up / w.length >= 0.6; };
@@ -111,7 +116,7 @@
     const S = { head: [] }; const order = []; let cur = 'head'; const other = [];
     const kvRe = PKEYS.map(x => x[1]);
     L.forEach(l => {
-      if (!l.b && /^(curriculum\s*vitae|resume|résumé|cv|bio-?\s*data|biodata)\s*:?$/i.test(l.t)) return;
+      if (!l.b && /^(curriculum\s*vitae|resume|résumé|cv|bio-?\s*data|biodata|जीवन[\s-]*(?:परिचय|वृत्त)|बायो\s*डाटा|बायोडाटा|रिज़्यूमे)\s*:?$/i.test(l.t)) return;
       if (!l.b && cur !== 'personal' && kvRe.some(re => re.test(l.t)) && !/^(languages?|hobbies|interests)/i.test(l.t)) { (S.kv = S.kv || []).push(l); return; }
       // "Skills: Python, SQL" — inline heading with content
       const m = !l.b && l.t.match(/^([\p{L} &/'-]{3,40}?)\s*[:：–-]\s+(.+)$/u);
@@ -132,7 +137,7 @@
   /* ---------------- splitting header lines into parts ---------------- */
   const DUR = /\(\s*\d+\s*(?:\+\s*)?(?:years?|yrs?|months?|mos?)\b[^)]*\)|\b\d+\s*(?:years?|yrs?)\s*\d*\s*(?:months?|mos?)?\s*$/i;
   function parts(t) {
-    let s = t.replace(DUR, ' ');
+    let s = t.replace(DUR, ' ').replace(/^(?:currently\s+|presently\s+)?(?:work(?:ing|ed)|employed|serv(?:ing|ed))\s+as\s+(?:an?\s+)?/i, '');
     const r = findRange(s); if (r) s = s.replace(r.raw, ' | ');
     s = s.replace(/\(\s*\)/g, ' ');
     const ps = s.split(/\s*[|•·]\s*|\s+[–—-]\s+|\t+|\s{2,}|\s+@\s+/).map(x => x.replace(/^[,\s:()–—-]+|[,\s:(–—-]+$/g, '').trim()).filter(Boolean);
@@ -141,6 +146,7 @@
       const at = p.match(/^(.+?)\s+(?:at|with|in)\s+(.+)$/i);
       if (at && ROLE.test(at[1]) && !COMP.test(at[1]) && at[2].length > 1 && !/^(the|a|an)\s/i.test(at[2]) && titleish(at[2])) { o.push(at[1]); p = at[2]; }
       const c = p.split(/\s*,\s*/);
+      if (c.length >= 2 && /[\u0900-\u097f]/.test(p)) { o.push(...c.filter(Boolean)); return; }      // हिन्दी: "पद, कंपनी, शहर"
       if (c.length >= 2 && ROLE.test(c[0]) && !hardCo(c[0]) && COMP.test(c[1]) && !(ROLE.test(c[1]) && !COMP.test(c[1]))) { o.push(c[0]); p = c.slice(1).join(', '); const c2 = p.split(/\s*,\s*/); if (c2.length >= 2 && CITIES.test(c2[c2.length - 1])) { o.push(c2.slice(0, -1).join(', '), c2[c2.length - 1]); } else o.push(p); return; }
       if (c.length >= 2 && CITIES.test(c.slice(1).join(','))) {
         let k = c.length; while (k > 1 && CITIES.test(c[k - 1]) && c[k - 1].split(/\s+/).length <= 3) k--;
@@ -163,13 +169,27 @@
     ps.forEach((p, i) => { if (used.has(i)) return; if (!e.role && ROLE.test(p) && !COMP.test(p)) { e.role = p; used.add(i); } });
     ps.forEach((p, i) => { if (used.has(i)) return; if (!e.role && ROLE.test(p)) { e.role = p; used.add(i); } });
     ps.forEach((p, i) => { if (used.has(i)) return; if (!e.role && !e.company) { e.role = p; } else if (!e.company) e.company = p; else if (!e.role) e.role = p; else return; used.add(i); });
+    if (e.role && e.company && COMP_H.test(e.role) && !COMP_H.test(e.company)) [e.role, e.company] = [e.company, e.role];
     return e;
   }
 
   /* ---------------- experience ---------------- */
   const headerLike = l => !l.b && l.t.length <= 120 && !sentenceish(l.t) && l.t.split(/\s+/).length <= 14;
   const looksHeader = l => headerLike(l) && (titleish(l.t) || ROLE.test(l.t) || COMP.test(l.t)) && !/^(responsib|key responsib|roles? (and|&) responsib|duties|achievements?|project|technolog|tools|environment|team size|client)[^:]*:?$/i.test(l.t) && !/:\s*\S/.test(l.t);
+  /* PSU/EPC शैली: "Organisation: … / Designation: … / Duration: …" को एक शीर्ष पंक्ति बनाना */
+  const KV_EXP = [['company', /^(?:name\s+of\s+(?:the\s+)?)?(?:organi[sz]ation|company|employer|firm)(?:\s*name)?\s*[:\-–]\s*(.+)$/i], ['role', /^(?:designation|position(?:\s*held)?|post(?:\s*held)?|role|job\s*title)\s*[:\-–]\s*(.+)$/i], ['when', /^(?:duration|period|tenure|from|dates?)\s*[:\-–]\s*(.+)$/i]];
+  function foldKV(L) {
+    const o = []; let cur = null, gap = 0;
+    const flush = () => { if (cur) { if (cur.company || cur.role) o.push({ t: [cur.role, cur.company, cur.when].filter(Boolean).join(' | '), b: false }); else o.push(...cur.raw); o.push(...cur.rest); } cur = null; };
+    L.forEach(l => {
+      const hit = l.t.length <= 140 && KV_EXP.map(([k, re]) => [k, (l.t.match(re) || [])[1]]).find(x => x[1]);
+      if (hit) { if (cur && (cur[hit[0]] || gap > 2)) flush(); cur = cur || { raw: [], rest: [] }; cur[hit[0]] = hit[1].trim(); cur.raw.push(l); gap = 0; }
+      else if (cur) { cur.rest.push(l); gap++; } else o.push(l);
+    });
+    flush(); return o;
+  }
   function parseEntries(L, kind) {
+    if (kind !== 'projects' && L.filter(l => KV_EXP.some(x => x[1].test(l.t))).length >= 2) L = foldKV(L);
     const anchors = [];
     if (kind !== 'projects') L.forEach((l, i) => { if (!l.b && l.t.length <= 140 && findRange(l.t) && !sentenceish(l.t)) anchors.push(i); });
     const entries = [];
@@ -270,9 +290,9 @@
       let lastDeg = false;
       ps.forEach(p => {
         const wasDeg = lastDeg; lastDeg = false;
-        if (wasDeg && e.degree && !UNI.test(p) && !CITIES.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5) { if (!isDeg(p) || p.length > 12) e.degree += ', ' + p; lastDeg = true; return; }
-        if (isDeg(p) && !UNI_STRONG.test(p) && !e.degree && (lastDeg = true)) { const pm = p.match(/^(.*?)\s*\((.+)\)\s*$/); if (pm && UNI.test(pm[2])) { e.degree = pm[1]; if (!e.school) e.school = pm[2]; } else e.degree = p; }
-        else if ((UNI.test(p) || (e.degree && !e.school && titleish(p) && p.replace(CITIES, '').replace(/[\s,]/g, '').length > 1)) && !e.school) e.school = p;
+        if (wasDeg && e.degree && !isUni(p) && !CITIES.test(p) && !/\d/.test(p) && p.split(/\s+/).length <= 5) { if (!isDeg(p) || p.length > 12) e.degree += ', ' + p; lastDeg = true; return; }
+        if (isDeg(p) && !UNI_STRONG.test(p) && !e.degree && (lastDeg = true)) { const pm = p.match(/^(.*?)\s*\((.+)\)\s*$/); if (pm && isUni(pm[2])) { e.degree = pm[1]; if (!e.school) e.school = pm[2]; } else e.degree = p; }
+        else if ((isUni(p) || (e.degree && !e.school && titleish(p) && p.replace(CITIES, '').replace(/[\s,]/g, '').length > 1)) && !e.school) e.school = p;
         else if (isDeg(p) && !e.degree) e.degree = p;
         else if (e.school && CITIES.test(p) && p.length < 30 && !e.school.includes(p)) e.school += ', ' + p;
         else if (isNew && !e.degree) e.degree = p;
@@ -283,7 +303,7 @@
       const t = L[i].t;
       if (t.split(/\s*[|\t,]\s*|\s{2,}/).filter(x => TH.test(x.trim())).length >= 2) continue;
       const deg = isDeg(t);
-      const uniOnly = !deg && UNI.test(t);
+      const uniOnly = !deg && isUni(t);
       const nextDeg = L[i + 1] && isDeg(L[i + 1].t) && !UNI_STRONG.test(L[i + 1].t);
       if (deg || (uniOnly && nextDeg && (!cur || cur.school))) {
         if (!(cur && !cur.degree && deg && !(cur.school && cur.year && cur.score))) { push(); cur = { degree: '', school: '', year: '', score: '' }; }
@@ -414,7 +434,7 @@
       });
       if (ex.length) j.exp = ex;
     }
-    if (!j.edu) { const ed = L.filter(l => isDeg(l.t) && (UNI.test(l.t) || /(?:19|20)\d{2}/.test(l.t)) && l.t.split(/\s+/).length <= 16); if (ed.length) j.edu = parseEdu(ed); }
+    if (!j.edu) { const ed = L.filter(l => isDeg(l.t) && (isUni(l.t) || /(?:19|20)\d{2}/.test(l.t)) && l.t.split(/\s+/).length <= 16); if (ed.length) j.edu = parseEdu(ed); }
     if (S.decl) { const p = S.decl.map(l => l.t).join(' ').match(/place\s*[:\-–]\s*([\p{L} ]{2,30})/iu); if (p && !j.place) j.place = p[1].trim(); j.showDecl = true; }
     if (S._other.length) { const o = S._other.find(x => S[x.key] && S[x.key].length); if (o) { j.customTitle = o.title.replace(/\b\w+/g, w => w[0] + w.slice(1).toLowerCase()); j.customText = linesOf(S[o.key]); } }
     // languages/hobbies captured as key:value but no dedicated section
