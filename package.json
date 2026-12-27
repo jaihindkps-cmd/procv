@@ -6,7 +6,8 @@
   "scripts": {
     "pretest": "playwright install chromium",
     "test": "playwright test",
-    "quality": "npm test"
+    "accuracy": "node tests/import_accuracy.js",
+    "quality": "npm run accuracy && npm test"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0"

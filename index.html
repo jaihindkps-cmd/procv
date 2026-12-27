@@ -330,7 +330,7 @@ body.st #pvbtn{display:none!important}
  <button class="pri" data-act="saveCfg">Save</button><button data-act="closeDlg">Close</button></dialog>
 <dialog id="cvdlg"><h2 style="margin-top:0">My CVs & Export</h2>
  <button data-act="cvNew">➕ New CV</button><button data-act="cvDup">⧉ Duplicate</button><button data-act="cvRen">✏ Rename</button><button class="dng" data-act="cvDel">🗑 Delete this CV</button>
- <hr><button data-act="pdfAts">📄 ATS PDF (text, single-column)</button><button data-act="exPng">🖼 CV as PNG image (WhatsApp/LinkedIn)</button><button data-act="exHtml">🌐 Web resume (HTML, share/host)</button><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.doc)</button><button data-act="exJson">💾 Backup (JSON)</button>
+ <hr><button data-act="pdfAts">📄 ATS PDF (text, single-column)</button><button data-act="exPng">🖼 CV as PNG image (WhatsApp/LinkedIn)</button><button data-act="exHtml">🌐 Web resume (HTML, share/host)</button><button data-act="exTxt">📄 Export plain text (ATS)</button><button data-act="exDoc">📝 Export Word (.docx)</button><button data-act="exJson">💾 Backup (JSON)</button>
  <button data-act="feedback">💬 Feedback / नया feature सुझाएँ</button><button data-act="lang">🌐 Language: हिंदी + English ⇄ English only</button><button data-act="privacy">🔒 Privacy policy & Terms</button><button class="dng" data-act="resetAll">⚠ Reset all data (सब मिटाएँ)</button>
  <label>Restore backup (JSON)</label><input type="file" id="jsonfile" accept=".json" aria-label="Restore backup (JSON)"><button data-act="closeDlg">Close</button></dialog>
 <dialog id="paydlg"><h2 style="margin-top:0">⭐ ProCV Pro</h2><p>सभी templates, बिना watermark, unlimited AI।</p><button class="pri" data-act="unlock">Unlock (demo)</button><button data-act="closeDlg">Later</button></dialog>
@@ -342,6 +342,7 @@ body.st #pvbtn{display:none!important}
 
 <script src="library.js"></script>
 <script src="importer.js"></script>
+<script src="docx.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -560,9 +561,23 @@ async function pdfOut(el,name){if(!native()){document.body.classList.remove('pc'
 const dec=x=>{const t=document.createElement('textarea');t.innerHTML=x;return t.value};
 function txtCV(){const out=[S.name,[S.title,S.email,S.phone,S.location,...csv(S.links)].filter(Boolean).join(' | '),''];
  S.order.filter(k=>!S.hidden[k]).forEach(k=>{const b=body(k,false);if(b)out.push(label(k).toUpperCase(),dec(b.replace(/<\/(div|p|li)>/g,'\n').replace(/<li>/g,'- ').replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')).replace(/\n{3,}/g,'\n\n').trim(),'')});return out.join('\n')}
-function docHTML(){let h=`<h1>${esc(S.name)}</h1><p>${esc([S.title,S.email,S.phone,S.location,...csv(S.links)].filter(Boolean).join(' | '))}</p>`;
- S.order.filter(k=>!S.hidden[k]).forEach(k=>{const b=body(k,false);if(b)h+=`<h2>${esc(label(k))}</h2>`+b});
- return `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:${S.font};font-size:11pt}h1{font-size:20pt;margin:0}h2{font-size:12pt;border-bottom:1px solid #999;text-transform:uppercase}i{font-style:normal;color:#555;margin-left:8px}</style></head><body>${h}</body></html>`}
+/** Word की असली .docx: एक column, असली heading और bullet, ताकि HR बदल सके और ATS पढ़ सके */
+function docxBlocks(){const o=[{t:'name',text:S.name||'Your Name'}],add=(t,x)=>o.push({t,...x}),li=a=>a.forEach(text=>add('li',{text})),j=(a,s)=>a.filter(Boolean).join(s);
+ if(S.title)add('contact',{text:S.title});const c=j([S.email,S.phone,S.location,...csv(S.links)],'  |  ');if(c)add('contact',{text:c});
+ S.order.filter(k=>!S.hidden[k]&&body(k,false)).forEach(k=>{add('head',{text:label(k)});
+  if(k==='summary')add('para',{text:S.summary});
+  else if(k==='skills')add('para',{text:sk().join(', ')});
+  else if(k==='exp')S.exp.filter(e=>e.role||e.company).forEach(e=>{add('row',{left:e.role||e.company,right:j([e.start,e.end],' – ')});const c=j([e.role&&e.company,e.loc],', ');if(c)add('sub',{text:c});li(lines(e.bullets))});
+  else if(k==='edu')S.edu.filter(e=>e.degree||e.school).forEach(e=>{add('row',{left:e.degree||e.school,right:e.year});const c=j([e.degree&&e.school,e.score],', ');if(c)add('sub',{text:c})});
+  else if(k==='projects')S.projects.filter(p=>p.name).forEach(p=>{add('row',{left:p.name,right:p.link});li(lines(p.desc))});
+  else if(['certs','achievements','volunteer'].includes(k))li(lines(S[k]));
+  else if(k==='custom')li(lines(S.customText));
+  else if(k==='languages'||k==='hobbies')add('para',{text:csv(S[k]).join(', ')});
+  else if(k==='personal')[['Date of Birth',S.dob],['Gender',S.gender],['Marital Status',S.marital],['Nationality',S.nationality],["Father's Name",S.father],['Address',S.address]].filter(r=>r[1]).forEach(r=>add('para',{bold:r[0]+': ',text:r[1]}));
+  else if(k==='refs')lines(S.refs).forEach(text=>add('para',{text}));
+  else if(k==='declaration'){add('para',{text:DECL});add('row',{left:'Place: '+(S.place||S.location||''),right:S.name});add('para',{text:'Date: '+new Date().toLocaleDateString('en-GB')})}
+ });return o}
+function docxBytes(){const f=(String(S.font).split(',')[0]||'').replace(/['"]/g,'').trim();return DocxCV.build(docxBlocks(),{font:/^(Arial|Calibri|Georgia|Times New Roman|Verdana|Cambria|Garamond)$/i.test(f)?f:'Calibri',accent:S.accent,title:(S.name||'CV')+' – Resume',author:S.name})}
 
 /* ---------- actions ---------- */
 const SAMPLE={name:'Rahul Sharma',title:'Senior Software Engineer',email:'rahul.sharma@example.com',phone:'+91 98765 43210',location:'Bengaluru, India',links:'linkedin.com/in/rahulsharma, github.com/rahulsharma',
@@ -607,7 +622,7 @@ const acts={
   const h=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(S.name)} – Resume</title><style>${ff}${css}\nbody{background:#eef0f5;margin:0;padding:16px 0}.sheet{margin:0 auto}@media print{body{padding:0;background:#fff}}</style></head><body>${$('#sheet').outerHTML}<script>function f(){var k=Math.min(1,(innerWidth-16)/794);document.querySelector('.sheet').style.zoom=k}onresize=f;f()<\/script></body></html>`;
   await saveBlob(fname()+'_resume.html',new Blob([h],{type:'text/html'}))})},
  exTxt(){saveBlob(fname()+'.txt',new Blob([txtCV()],{type:'text/plain'}))},
- exDoc(){saveBlob(fname()+'.doc',new Blob([docHTML()],{type:'application/msword'}))},
+ exDoc(){return saveBlob(fname()+'.docx',new Blob([docxBytes()],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))},
  exJson(){saveBlob(fname()+'_backup.json',new Blob([JSON.stringify(S)],{type:'application/json'}))},
  ats(){ats()},
  aiTranslate:b=>run(b,async()=>{const lang=prompt('किस भाषा में translate करें? (Hindi, Arabic, German, French…)','Hindi');if(!lang)return;toast('Translate हो रहा है…');
