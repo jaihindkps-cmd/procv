@@ -1,5 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script>/* फ़ोन में storage बंद हो तो ऐप रुके नहीं: उस बार के लिए memory में रखे (बंद करने पर मिटेगा) */
+try{localStorage.length}catch(e){(function(){var m={},s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};Object.defineProperty(s,'length',{get:function(){return Object.keys(m).length}});try{Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(x){}})()}</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ProCV – ATS Resume, Cover Letter, Cards & Design Studio</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4f46e5">
@@ -139,7 +143,8 @@ body.st #pvbtn{display:none!important}
  body.pc .preview>*{display:none!important}body.pc #cardPrint{display:grid!important;grid-template-columns:90mm 90mm;justify-content:center;padding-top:10mm}body.pc .card{box-shadow:none;outline:.1mm dashed #bbb}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body data-view="cv">
+</style><style>/* अंगूठे के लिए बड़ी जगह */button,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),a.btn,.btn{min-height:40px}button,select{min-width:40px}#welcome>.note{color:#4b5563}</style>
+</head><body data-view="cv">
 <header>
  <h1>📄 ProCV</h1>
  <select id="cvsel" title="My CVs"></select>
@@ -695,7 +700,7 @@ async function ai(prompt,img){
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j.text||''}
  const c=cfg();if(!c.key){acts.settings();throw new Error('पहले ⚙ में API key डालें')}
  if(c.provider==='gemini'){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:img?[{inline_data:{mime_type:img.mime,data:img.b64}},{text:prompt}]:[{text:prompt}]}]})});
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':c.key},body:JSON.stringify({contents:[{parts:img?[{inline_data:{mime_type:img.mime,data:img.b64}},{text:prompt}]:[{text:prompt}]}]})});
   const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Gemini error');return j.candidates?.[0]?.content?.parts?.map(p=>p.text).join('')||'';}
  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:2500,messages:[{role:'user',content:img?[{type:'image',source:{type:'base64',media_type:img.mime,data:img.b64}},{type:'text',text:prompt}]:prompt}]})});
  const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Claude error');return j.content?.map(p=>p.text||'').join('')||'';
@@ -730,7 +735,8 @@ function clLocal(){const c=S.cl,y=yrs(),skl=sk().slice(0,3).join(', '),e=S.exp[0
 async function clAI(){const c=S.cl;S.cl.text=(await ai(`Write a concise, genuine cover letter (170-220 words) for ${c.role||S.title} at ${c.company||'the company'}${c.manager?', addressed to '+c.manager:''}. ${RULES} Extra points to include: ${c.notes||'none'}. Job description: ${$('#jd').value.slice(0,3000)}\nCandidate: ${ctx()}\nReturn only the letter body from the greeting to the sign-off with the candidate name.`)).trim();fill();save()}
 
 /* ---------- CV file import ---------- */
-async function pdfLib(){if(!window.pdfjsLib){let base='lib/';try{await loadJs(base+'pdf.min.js')}catch{base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadJs(base+'pdf.min.js')}pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}return pdfjsLib}
+/* PDF पढ़ने वाला code ऐप के अंदर है; बाहर की site से कभी code नहीं आता */
+async function pdfLib(){if(!window.pdfjsLib){const base='lib/';await loadJs(base+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js'}return pdfjsLib}
 const isBlankCv=x=>!x.name&&!x.email&&!x.phone&&!(x.exp||[]).some(e=>e.role||e.company)&&!(x.edu||[]).some(e=>e.degree||e.school);
 let IMP=null;
 function applyImport(j,how){
