@@ -12,8 +12,9 @@
 var VER="1.1|2026-12-25",KEY="shail_consent_v1";
 var T={en:{terms:"Terms & Conditions",upgrade:"Before you upgrade",permissions:"Permissions we will ask",scroll:"Scroll to the end to continue",typ:"Type your full name to confirm",agree:"I have read and I agree",cont:"Continue",decl:"Not now",name:"Your full name",noext:"Your acceptance is saved only on this device. Nothing is sent to anyone.",need:"Please type your name (at least 3 letters) and tick the box.",upg:"Premium is optional. It unlocks extra tools for the price shown at purchase. Refunds follow the Terms. You can keep using the free version.",pm:"We ask only for what the app needs to work. You can refuse or withdraw any permission in phone settings; some tools then stop working."},
 hi:{terms:"नियम और शर्तें",upgrade:"अपग्रेड से पहले",permissions:"हम कौन-सी अनुमतियाँ माँगेंगे",scroll:"आगे बढ़ने के लिए नीचे तक पढ़ें",typ:"पुष्टि के लिए अपना पूरा नाम लिखें",agree:"मैंने पढ़ लिया है और मैं सहमत हूँ",cont:"आगे बढ़ें",decl:"अभी नहीं",name:"आपका पूरा नाम",noext:"आपकी सहमति सिर्फ़ इसी डिवाइस पर रखी जाती है। किसी को कुछ नहीं भेजा जाता।",need:"कृपया नाम लिखें (कम से कम 3 अक्षर) और बॉक्स पर टिक करें।",upg:"प्रीमियम वैकल्पिक है। इससे अतिरिक्त टूल खुलते हैं, कीमत खरीद के समय दिखती है। रिफ़ंड शर्तों के अनुसार। आप फ़्री संस्करण चलाते रह सकते हैं।",pm:"हम सिर्फ़ वही माँगते हैं जो ऐप को चलाने के लिए ज़रूरी है। आप फ़ोन की सेटिंग में कभी भी अनुमति मना या वापस ले सकते हैं; तब कुछ टूल बंद हो जाएँगे।"}};
-function lang(){return (localStorage.getItem("shail_lang")||navigator.language||"en").indexOf("hi")==0?"hi":"en"}
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function lang(){var l="";try{l=localStorage.getItem("shail_lang")||""}catch(e){}return (l||navigator.language||"en").indexOf("hi")==0?"hi":"en"}
+/* सहेजा रिकॉर्ड खराब हो (null, सूची, अंक) तो उसे "सहमति नहीं" मानें; पहले यहाँ ऐप बिना शर्तें दिखाए खुल जाता था */
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o=="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
 function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function record(step){var r=load()[step];return r&&r.version==VER?r:null}
