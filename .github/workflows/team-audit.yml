@@ -1,0 +1,12 @@
+name: team-audit
+on:
+  pull_request:
+  schedule: [{cron: '30 0 * * 0'}]
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ops/audit/test_audit.py
+      - run: python3 ops/audit/audit.py --run
