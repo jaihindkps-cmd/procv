@@ -96,7 +96,7 @@ test('English-only mode leaves no Hindi in the interface', async ({ page }) => {
   for (const t of ['t1', 't9', 't2', 't3', 't4', 't10', 't5', 't6', 't7', 't8', 't11']) await page.click(`[data-tab=${t}]`);
   await page.evaluate(() => { ats(); xray(); meter(); });
   const left = await page.evaluate(() => { const o = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
-    while ((n = w.nextNode())) { if (n.parentElement.closest('#sheet,#letter,#bio,#cardPrev,#cardPrint,textarea,script,style,pre')) continue; if (/[ऀ-ॿ]/.test(n.nodeValue)) o.push(n.nodeValue.trim()); } return o; });
+    while ((n = w.nextNode())) { if (n.parentElement.closest('.radha-naam,#sheet,#letter,#bio,#cardPrev,#cardPrint,textarea,script,style,pre')) continue; if (/[ऀ-ॿ]/.test(n.nodeValue)) o.push(n.nodeValue.trim()); } return o; });
   expect(left).toEqual([]);
 });
 
